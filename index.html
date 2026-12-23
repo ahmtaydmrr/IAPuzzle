@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kelime Yapbozu</title>
+<meta name="claude:search" content="A colourful Turkish-language jigsaw puzzle game for children that teaches English words. The child drags pieces to finish a picture of cars, animals, nature or daily life, then taps the picture to hear each English word and plays find-it quizzes. Parents can turn their own photos into puzzles and label them. Yapboz, İngilizce kelime öğrenme oyunu, educational kids puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Yapboz yaparken İngilizce kelime öğreten çocuk oyunu.">
+<meta name="theme-color" content="#ffd12e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="i-say"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/></g>
+  <g id="i-mute"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
+  <g id="i-home"><path d="M3 11.5 12 4l9 7.5M6 10v9.5h12V10"/></g>
+  <g id="i-book"><path d="M12 6.5Q8 4 3.500 5v13.500Q8 17.500 12 20q4-2.500 8.500-1.500V5Q16 4 12 6.500zM12 6.500V20"/></g>
+  <g id="i-eye"><path d="M2.500 12Q7 5.500 12 5.500T21.500 12Q17 18.500 12 18.500T2.500 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></g>
+  <g id="i-bulb"><path d="M9 17.500Q9 15 7.300 13.300A6.500 6.500 0 1 1 16.700 13.300Q15 15 15 17.500zM10 21h4"/></g>
+  <g id="i-photo"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></g>
+  <g id="i-edit"><path d="M5 19l1-4.500L15.500 5l3.500 3.500L9.500 18z"/></g>
+  <g id="i-x"><path d="M6 6l12 12M18 6L6 18"/></g>
+  <g id="i-star"><path d="M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900z" fill="currentColor" stroke="none"/></g>
+</defs></svg>
+
+<!-- ANA SAYFA -->
+<div id="v-home" class="view">
+  <header class="top">
+    <div class="bar">
+      <img src="icons/icon.svg" alt="" width="48" height="48">
+      <h1>Kelime Yapbozu</h1>
+      <span class="grow"></span>
+      <button class="pill" id="open-words"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg><span>Kelimelerim</span> <b id="word-count">0</b></button>
+      <button class="round" id="sound-home"></button>
+      <claude-share class="share"></claude-share>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="lead">Yapbozu tamamla, resme dokun, İngilizcesini öğren.</p>
+        <div class="row">
+          <button class="big" id="start">Oynamaya başla</button>
+          <button class="big alt" id="add-hero"><svg class="ic" viewBox="0 0 24 24"><use href="#i-photo"/></svg>Kendi resmini ekle</button>
+        </div>
+        <nav class="jump scroll" id="jump" aria-label="Bölümler"></nav>
+      </div>
+      <button id="hero-art" aria-label="Yarış arabası yapbozunu aç"><canvas id="hero-canvas"></canvas></button>
+    </div>
+  </header>
+  <main id="cats"></main>
+  <footer class="foot">
+    <p><b>Anne babaya:</b> Her yapbozdan sonra çocuğunuz resimdeki nesnelerin İngilizcesini dinler, sonra küçük bir “bul” oyunu oynar. Kelimeyi birlikte yüksek sesle tekrar etmek öğrenmeyi kolaylaştırır.</p>
+    <p>Eklediğiniz fotoğraflar yalnızca bu cihazda, bu tarayıcıda saklanır; hiçbir yere gönderilmez. Tarayıcı verilerini silerseniz onlar da silinir.</p>
+    <button class="link" id="reset">Yıldızları ve kelimeleri sıfırla</button>
+  </footer>
+</div>
+
+<!-- OYUN -->
+<div id="v-play" class="view fixed" hidden>
+  <div class="bar play-bar">
+    <button class="round" id="play-home" aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button>
+    <button class="word" id="play-word"></button>
+    <span class="grow"></span>
+    <output id="play-count" aria-live="polite"></output>
+    <button class="round" id="play-ghost" aria-label="Soluk resmi göster"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
+    <button class="round" id="play-help" aria-label="Bir parçayı yerine koy"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bulb"/></svg></button>
+    <button class="round" id="sound-play"></button>
+  </div>
+  <div id="stage"></div>
+  <div id="learn" hidden><div id="pic"></div><div id="panel"></div></div>
+</div>
+
+<!-- KELİMELER -->
+<div id="v-words" class="view" hidden>
+  <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1>Kelimelerim</h1><span class="grow"></span><button class="big small" id="word-game">Kelime oyunu</button></div>
+  <main id="words"></main>
+</div>
+
+<!-- RESİM EKLE -->
+<div id="v-add" class="view" hidden>
+  <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="add-title">Kendi resmini ekle</h1></div>
+  <main id="add"></main>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<datalist id="tr-words"></datalist>
+
+<script src="js/words.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/jigsaw.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
