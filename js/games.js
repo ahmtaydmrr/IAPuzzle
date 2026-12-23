@@ -127,7 +127,52 @@ function daily(kind, i) {
   return { text: `${en} What do I need?`, tr: `${t} Bana ne lazım?`, say: both(`${en} What do I need?`, `${t} Bana ne lazım?`), cls: 'one', vis: thingSvg(v), grid: 'three', opts: shuffle([k, ...wrong]).map(q => ({ html: thingSvg(q), label: nameOf(q)[1], ok: q === k, say: both(...nameOf(q)) })), yes: why, done: both(`Yes! ${nameOf(k)[0]}.`, why), retry: 'Bir daha düşün. Hangisi işe yarar?' };
 }
 
+/* ---------- Dinle ve tekrar et ---------- */
+/* Kelime seti: [düğme yazısı, kelimeler, resim] */
+const SETS = {
+  hayvan: ['Hayvanlar', [...GROUPS.animal[2], 'fish'], thingSvg], yiyecek: ['Yiyecekler', GROUPS.food[2], thingSvg], tasit: ['Taşıtlar, oyuncaklar', [...GROUPS.car[2], ...GROUPS.toy[2]], thingSvg],
+  giysi: ['Giysiler', ['hat', 'sock', 'shoe', 'shirt', 'pajamas', 'scarf'], thingSvg], renk: ['Renkler', Object.keys(HUES), k => shape('circle', k)], sayi: ['Sayılar', NUMBERS.slice(1, 11), k => glyphSvg(String(NUMBERS.indexOf(k)))],
+};
+let deaf = !Voice.can;
+function repeat() {
+  const alive = begin(), kind = SETS[D.sayKind] ? D.sayKind : 'hayvan', [, words, draw] = SETS[kind], list = sample(words, 6), stars = []; let i = 0, bad = 0;
+  const tabs = `<div class="chipsel" role="group" aria-label="Kelimeler">${Object.entries(SETS).map(([k, s]) => `<button data-k="${k}" aria-pressed="${k === kind}">${s[0]}</button>`).join('')}</div>`;
+  const row = () => `<span class="stars" aria-label="${stars.filter(Boolean).length} yıldız">${list.map((_, j) => `<i class="${stars[j] ? 'on' : ''}">${ic('star')}</i>`).join('')}</span>`;
+  const step = () => {
+    if (!alive()) return; Voice.stop();
+    if (i === list.length) {
+      const n = stars.filter(Boolean).length;
+      box().innerHTML = `${tabs}<div class="quizbox won">${row()}<h2>${App.esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${n ? `${n} yıldız topladın. ` : ''}${list.length} İngilizce kelimeyi dinleyip söyledin.</p><button class="big" id="q-again">Yeni kelimeler</button></div>`;
+      $('#q-again').onclick = repeat; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!');
+    } else {
+      const w = list[i]; bad = 0;
+      box().innerHTML = `${tabs}<div class="quizbox talk"><div class="top">${row()}</div><div class="vis one">${draw(w)}</div><div class="now"><button class="say" id="say-now" aria-label="Dinle">${ic('say')}</button><div><b lang="en">${w}</b><span>${tr(w)}${WORDS[w][1] ? ` <small>Okunuşu: ${WORDS[w][1]}</small>` : ''}</span></div></div><button id="speak" class="big"></button><p id="msg" role="status"></p><button class="link" id="skip">Sonraki kelime</button></div>`;
+      const face = () => { $('#speak').innerHTML = deaf ? 'Söyledim!' : ic('mic') + 'Şimdi sen söyle'; }; face();
+      $('#msg').textContent = deaf ? 'Dinle, yüksek sesle söyle, sonra düğmeye bas.' : 'Dinle, sonra mikrofona basıp söyle.';
+      $('#say-now').onclick = () => { Voice.stop(); $('#speak').classList.remove('on'); face(); Sound.say(w); }; $('#skip').onclick = () => { i++; step(); };
+      if (i) Sound.say(w); else Sound.say([Kid.name ? `Hadi ${Kid.name}! Dinle ve tekrar et.` : 'Dinle ve tekrar et.', 'tr'], w);
+      let over = false;
+      const good = () => {
+        over = true; stars[i] = true; box().querySelector('.top').innerHTML = row(); $('#speak').disabled = true; $('#msg').textContent = `${Kid.call('Aferin')} “${w}” dedin.`; Sound.tone('star'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], w);
+        if (!D.words.includes(w)) Store.save({ words: [...D.words, w] }); const mark = $('#speak'); setTimeout(() => { if (alive() && $('#speak') === mark) { i++; step(); } }, 2600);
+      };
+      const judge = (alts, err) => {
+        if (!alive() || $('#skip') === null || over) return; $('#speak').classList.remove('on'); face();
+        if (!alts.length) { if (/not-allowed|service|audio-capture|start|network|language/.test(err)) { deaf = true; face(); $('#msg').textContent = 'Mikrofon burada çalışmadı. Yüksek sesle söyle, sonra düğmeye bas.'; } else { $('#msg').textContent = 'Seni duyamadım. Biraz daha yüksek söyle.'; Sound.say(['Seni duyamadım. Bir daha söyle.', 'tr']); } return; }
+        const m = Voice.match(alts, w); if (m === 2) return good(); bad++; Sound.tone('no');
+        if (bad > 2) { $('#msg').textContent = 'Güzel denedin! İstersen bir daha dene ya da sonrakine geç.'; $('#skip').classList.add('lit'); Sound.say(['Güzel denedin!', 'tr'], w); }
+        else { $('#msg').textContent = m ? 'Çok yaklaştın! Bir daha dinle ve söyle.' : 'Bir daha dinle ve söyle.'; Sound.say([m ? 'Çok yaklaştın! Bir daha dinle.' : 'Bir daha dinle.', 'tr'], w); }
+      };
+      const hear = () => { $('#speak').classList.add('on'); $('#speak').innerHTML = ic('mic') + 'Dinliyorum'; $('#msg').textContent = ''; Voice.listen(judge, 'en-US'); };
+      $('#speak').onclick = () => { if (over) return; if (deaf) return good(); if ($('#speak').classList.contains('on')) { Voice.stop(); $('#speak').classList.remove('on'); face(); return; } App.askMic(hear); };
+    }
+    box().querySelector('.chipsel').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { Voice.stop(); Store.save({ sayKind: b.dataset.k }); repeat(); } };
+  };
+  step();
+}
+
 Object.assign(Lessons.GAMES, {
+  tekrar: ['words', 'Dinle ve tekrar et', 'Kelimeyi duy, mikrofona söyle, yıldız kazan', '', repeat],
   hafiza: ['memory', 'Hafıza kartları', '', '', memory],
   grupla: ['group', 'Eşle ve grupla', '', '', () => rounds([['farkli', 'Hangisi farklı'], ['sirada', 'Sırada ne var'], ['ayir', 'Ayır', 3]], 'groupKind', grouping)],
   gunluk: ['daily', 'Günlük hayat', '', '', () => rounds([['sirala', 'Sıraya koy', 3], ['lazim', 'Ne lazım'], ['cop', 'Çöpü ayır']], 'dailyKind', daily)],

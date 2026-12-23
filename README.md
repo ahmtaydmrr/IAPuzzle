@@ -16,6 +16,7 @@ Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz
   3. Bul: söylenen kelimeyi resimde bul.
   4. Seç: dinle ve doğru resmi seç.
 - **İngilizce kelimeler:** Konulara ayrılmış resimli, sesli sözlük ve dinle-seç oyunu. Öğrenilen kelimeler yıldızlanır.
+- **Dinle ve tekrar et:** Çocuk İngilizce kelimeyi dinler, mikrofona söyler, doğru söyleyince yıldız alır. Çocuk söyleyişine göre hoşgörülüdür. Mikrofon yoksa “Söyledim!” düğmesiyle oynanır.
 - **Boyama:** 8 boyama sayfası ve boş sayfa. Dokunarak ya da fırçayla boyanır, renklerin İngilizcesi okunur. “Sayıyla boya”da her bölge numarasındaki renge boyanır. Boyanan resim yapboza dönüşebilir.
 - **Hafıza kartları:** 6, 12 ya da 16 kart. Aynı resimler, büyük küçük harfler ya da sayı ile o kadar nesne eşlenir.
 - **Eşle ve grupla:** Hangisi farklı, sırada ne var (örüntü) ve renge, şekle, boya ya da türe göre ayırma.
