@@ -28,7 +28,14 @@ function outline(w, h, e) {
   p.closePath(); return p;
 }
 
-function paint(cv, img, p, w, h, cols, rows, loose) {
+/* Yuvarlak etiket: eşleştirme modunda parçanın ve yuvanın üstündeki sayı, toplama ya da harf */
+function badge(x, cx, cy, r, text, loose) {
+  x.font = `800 ${r * (text.length > 2 ? .92 : 1.35)}px "Baloo 2","Trebuchet MS",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const w = Math.max(r, x.measureText(text).width / 2 + r * .42);
+  x.beginPath(); x.roundRect(cx - w, cy - r, w * 2, r * 2, r); x.fillStyle = loose ? '#ffd12e' : 'rgba(255,255,255,.92)'; x.fill(); x.lineWidth = Math.max(2, r * .13); x.strokeStyle = '#241a45'; x.stroke();
+  x.fillStyle = '#241a45'; x.fillText(text, cx, cy + r * .1);
+}
+function paint(cv, img, p, w, h, cols, rows, loose, tag) {
   const dpr = Math.min(devicePixelRatio || 1, 2), pad = Math.ceil(Math.min(w, h) * .36), x = cv.getContext('2d');
   cv.width = (w + pad * 2) * dpr; cv.height = (h + pad * 2) * dpr;
   cv.style.width = w + pad * 2 + 'px'; cv.style.height = h + pad * 2 + 'px';
@@ -40,6 +47,7 @@ function paint(cv, img, p, w, h, cols, rows, loose) {
   x.save(); x.translate(1.2, 1.4); x.strokeStyle = `rgba(255,255,255,${loose ? .6 : .3})`; x.stroke(p.path); x.restore();
   x.save(); x.translate(-1.2, -1.4); x.strokeStyle = `rgba(20,16,50,${loose ? .38 : .28})`; x.stroke(p.path); x.restore();
   x.restore();
+  if (loose && tag) badge(x, w / 2, h / 2, Math.min(w, h) * .27, tag, true);
   return pad;
 }
 
@@ -82,9 +90,9 @@ class Jigsaw {
     const dpr = Math.min(devicePixelRatio || 1, 2), lx = this.lines.getContext('2d');
     this.lines.width = bw * dpr; this.lines.height = bh * dpr; lx.scale(dpr, dpr);
     this.order.forEach((id, k) => {
-      const p = this.pieces[id]; p.path = outline(w, h, p.e); p.pad = paint(p.el, this.img, p, w, h, this.cols, this.rows, !p.done);
+      const p = this.pieces[id]; p.path = outline(w, h, p.e); p.pad = paint(p.el, this.img, p, w, h, this.cols, this.rows, !p.done, this.tags?.piece[id]);
       p.tx = this.bx + p.c * w; p.ty = this.by + p.r * h;
-      lx.save(); lx.translate(p.c * w, p.r * h); lx.lineWidth = 1; lx.strokeStyle = 'rgba(30,24,70,.32)'; lx.stroke(p.path); lx.restore();
+      lx.save(); lx.translate(p.c * w, p.r * h); lx.lineWidth = 1; lx.strokeStyle = 'rgba(30,24,70,.32)'; lx.stroke(p.path); if (this.tags && !p.done) badge(lx, w / 2, h / 2, Math.min(w, h) * .27, this.tags.slot[id]); lx.restore();
       if (p.done) return this.put(p, p.tx, p.ty);
       const cw = tray.w / best.c, ch = tray.h / best.r, j = this.jit[id], free = .5;
       const x = tray.x + (k % best.c + .5) * cw - w / 2 + j[0] * Math.max(0, cw - w) * free, y = tray.y + (Math.floor(k / best.c) + .5) * ch - h / 2 + j[1] * Math.max(0, ch - h) * free;

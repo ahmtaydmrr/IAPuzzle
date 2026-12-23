@@ -404,9 +404,11 @@ const SCENES = [
   } },
 ];
 
-for (const s of SCENES) {
+/* Resmi SVG adresine çevirir (ilk istendiğinde) */
+const finish = l => { for (const s of l) {
   s.svg = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 800 600">${s.art()}</svg>`;
   let u; Object.defineProperty(s, 'src', { get: () => u || (u = URL.createObjectURL(new Blob([s.svg()], { type: 'image/svg+xml' }))) });
-}
-globalThis.SCENES = SCENES;
+} };
+finish(SCENES);
+Object.assign(globalThis, { SCENES, addScenes(l) { finish(l); SCENES.push(...l); }, Art: { R, C, E, P, L, G, T, times, star, eyes, cheeks, wheel, miniCar, cloud, sun, pine, sky } });
 }

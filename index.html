@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Kelime Yapbozu</title>
-<meta name="claude:search" content="A colourful Turkish-language jigsaw puzzle game for children that teaches English words. The child drags pieces to finish a picture of cars, animals, nature or daily life, then taps the picture to hear each English word and plays find-it quizzes. Parents can turn their own photos into puzzles and label them. Yapboz, İngilizce kelime öğrenme oyunu, educational kids puzzle.">
+<meta name="claude:search" content="A colourful Turkish-language jigsaw puzzle game for children that teaches English words. The child drags pieces to finish a picture of cars, letters, numbers, animals, nature or daily life, then taps it to hear English words. There are also finger-tracing pages for letters and digits and counting, adding and subtracting games. Parents can turn their own photos into puzzles and label them. Yapboz, alfabe ve matematik oyunu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Yapboz yaparken İngilizce kelime öğreten çocuk oyunu.">
+<meta name="description" content="Yapboz yaparken İngilizce kelime, harf ve sayı öğreten çocuk oyunu.">
 <meta name="theme-color" content="#ffd12e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -73,6 +73,12 @@
   <div id="learn" hidden><div id="pic"></div><div id="panel"></div></div>
 </div>
 
+<!-- HARF VE SAYI OYUNLARI -->
+<div id="v-game" class="view" hidden>
+  <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="game-title"></h1><span class="grow"></span><button class="round" id="sound-game"></button></div>
+  <main id="lesson"></main>
+</div>
+
 <!-- KELİMELER -->
 <div id="v-words" class="view" hidden>
   <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1>Kelimelerim</h1><span class="grow"></span><button class="big small" id="word-game">Kelime oyunu</button></div>
@@ -91,10 +97,13 @@
 <datalist id="tr-words"></datalist>
 
 <script src="js/words.js"></script>
+<script src="js/glyphs.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/scenes-learn.js"></script>
 <script src="js/jigsaw.js"></script>
 <script src="js/store.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/lessons.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -4,7 +4,10 @@
 
 ## Neler var?
 
-- **24 özgün resim**, dört bölümde: Arabalar, Hayvanlar, Doğa, Hayata dair (trafik ışığı, diş fırçalama, el yıkama, geri dönüşüm, meyveler, duygular).
+- **36 özgün resim**, altı bölümde: Arabalar, Harfler, Matematik, Hayvanlar, Doğa, Hayata dair (trafik ışığı, diş fırçalama, el yıkama, geri dönüşüm, meyveler, duygular).
+- **Harfler:** İngilizce alfabenin 26 harfi yapbozlarda. “Harf çiz” ile İngilizce ve Türkçe harfler parmakla yazılır; “Harf oyunu”nda dinle bul, ilk harf ve büyük küçük eşleştirme vardır.
+- **Matematik:** Sayı, şekil, toplama, çıkarma ve karşılaştırma yapbozları. “Sayı çiz” ve “Sayı oyunu” (say, topla, çıkar, çok az, eksik sayı; 10’a kadar).
+- **Parçalarda eşleştirme:** Her yapbozda parçalara sayı, toplama (2+3 parçası 5 yuvasına) ya da harf (a parçası A yuvasına) konabilir.
 - **Bizim resimler:** Telefondan fotoğraf seçin ya da çekin (örneğin oyuncak arabalarınız), kareyi ayarlayın, resme dokunup kelime ekleyin. Bilinen Türkçe kelimelerin İngilizcesi kendiliğinden yazılır.
 - **4, 6, 12, 20 ve 30 parça.** Parçalar gerçek yapboz gibi girintili çıkıntılıdır. Soluk resim (göz) ve bir parçayı yerine koyan yardım (ampul) düğmeleri vardır. Yarım kalan yapboz kaldığı yerden sürer.
 - **Öğrenme adımları:**
@@ -30,7 +33,9 @@ Seslendirme cihazın kendi okuma sesini kullanır. Türkçe ya da İngilizce ses
 
 | Dosya | Görevi |
 | --- | --- |
-| `js/scenes.js` | Kodla çizilen resimler, cümleler, bilgiler ve dokunma noktaları |
+| `js/scenes.js`, `js/scenes-learn.js` | Kodla çizilen resimler, cümleler, bilgiler ve dokunma noktaları |
+| `js/glyphs.js` | Harf ve rakamların yazılış sırasına göre çizgileri |
+| `js/lessons.js` | Harf ve sayı oyunları |
 | `js/words.js` | İngilizce, Türkçe ve okunuş sözlüğü |
 | `js/jigsaw.js` | Parça kesimi, sürükleme, yerine oturtma |
 | `js/app.js` | Ekranlar ve öğrenme oyunları |

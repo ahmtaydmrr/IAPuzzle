@@ -7,7 +7,9 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const D = Store.data;
 
-const CATS = [['cars', 'Arabalar', 'cars'], ['animals', 'Hayvanlar', 'animals'], ['nature', 'Doğa', 'nature'], ['life', 'Hayata dair', 'daily life'], ['mine', 'Bizim resimler', 'our pictures']];
+const CATS = [['cars', 'Arabalar', 'cars'], ['letters', 'Harfler', 'letters'], ['math', 'Matematik', 'math'], ['animals', 'Hayvanlar', 'animals'], ['nature', 'Doğa', 'nature'], ['life', 'Hayata dair', 'daily life'], ['mine', 'Bizim resimler', 'our pictures']];
+/* Parçaların üstündeki eşleştirme: [ad, düğme yazısı, en çok parça] */
+const MODES = { plain: ['Sadece resim', '', 30], num: ['Sayılar', '1 2 3', 30], add: ['Toplama', '2+3', 12], abc: ['Harfler', 'A a', 20] };
 const SIZES = [[4, 2, 2], [6, 3, 2], [12, 4, 3], [20, 5, 4], [30, 6, 5]];
 let mine = [], cur = null, game = null, learn = null;
 const all = () => [...SCENES, ...mine], find = id => all().find(s => s.id === id);
@@ -25,7 +27,7 @@ const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('
 const starRow = n => `<span class="stars" aria-label="${n} yıldız">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ic('star')}</i>`).join('')}</span>`;
 
 /* ---------- Gezinme ---------- */
-const VIEWS = { '': 'home', oyun: 'play', kelimeler: 'words', resim: 'add' };
+const VIEWS = { ...Object.fromEntries(Object.keys(Lessons.GAMES).map(k => [k, 'game'])), '': 'home', oyun: 'play', kelimeler: 'words', resim: 'add' };
 const go = h => { if (location.hash.slice(1) === h) route(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); route(); } };
 function route() {
   clearConfetti(); let v = VIEWS[location.hash.slice(1)] || 'home';
@@ -33,30 +35,32 @@ function route() {
   if (v === 'add' && !draft) draft = {};
   if (v !== 'play') { game?.destroy(); game = null; cur = null; learn = null; Sound.hush(); }
   if (v !== 'add') draft = null;
-  for (const k of Object.values(VIEWS)) $('#v-' + k).hidden = k !== v;
-  ({ home, words: wordsView, add: addView, play() {} })[v]();
+  Lessons.stop();
+  for (const k of new Set(Object.values(VIEWS))) $('#v-' + k).hidden = k !== v;
+  ({ home, words: wordsView, add: addView, play() {}, game() { Lessons.open(location.hash.slice(1)); } })[v]();
   if (v !== 'home') scrollTo(0, 0);
 }
 addEventListener('hashchange', route); addEventListener('popstate', route);
 
-function soundButtons() { for (const b of [$('#sound-home'), $('#sound-play')]) { b.innerHTML = ic(D.sound ? 'say' : 'mute'); b.setAttribute('aria-label', D.sound ? 'Sesi kapat' : 'Sesi aç'); b.setAttribute('aria-pressed', D.sound); } }
-for (const b of [$('#sound-home'), $('#sound-play')]) b.onclick = () => { if (D.sound) Sound.hush(); Store.save({ sound: !D.sound }); soundButtons(); if (D.sound) { Sound.tone('star'); if (!Sound.canSpeak) toast('Bu cihazda okuma sesi yok. Kelimelerin okunuşu yazıyla gösterilir.'); } };
+function soundButtons() { for (const b of [$('#sound-home'), $('#sound-play'), $('#sound-game')]) { b.innerHTML = ic(D.sound ? 'say' : 'mute'); b.setAttribute('aria-label', D.sound ? 'Sesi kapat' : 'Sesi aç'); b.setAttribute('aria-pressed', D.sound); } }
+for (const b of [$('#sound-home'), $('#sound-play'), $('#sound-game')]) b.onclick = () => { if (D.sound) Sound.hush(); Store.save({ sound: !D.sound }); soundButtons(); if (D.sound) { Sound.tone('star'); if (!Sound.canSpeak) toast('Bu cihazda okuma sesi yok. Kelimelerin okunuşu yazıyla gösterilir.'); } };
 
 /* ---------- Ana sayfa ---------- */
 const card = s => `<div class="card"><button data-play="${esc(s.id)}"><img src="${s.src}" alt="" loading="lazy" width="400" height="300"><b lang="en">${esc(s.word)}</b><span>${esc(trOf(s.word, s))}</span>${starRow(D.stars[s.id] || 0)}</button>${s.cat === 'mine' ? `<button class="round mini" data-edit="${esc(s.id)}" aria-label="${esc(s.word)} resmini düzenle">${ic('edit')}</button>` : ''}</div>`;
+const games = id => { const g = Object.entries(Lessons.GAMES).filter(([, q]) => q[0] === id); return g.length ? `<div class="games">${g.map(([k, [, t, sub, art]]) => `<button data-game="${k}"><svg viewBox="0 -14 ${art.length * 92} 128" aria-hidden="true">${glyphs(art, art.length * 46, 0, 100, '#241a45', 17)}</svg><span><b>${t}</b>${sub}</span></button>`).join('')}</div>` : ''; };
 function home() {
   $('#word-count').textContent = new Set(D.words).size;
   $('#start').textContent = D.run && find(D.run.id) ? 'Yapboza devam et' : 'Oynamaya başla';
   $('#jump').innerHTML = CATS.map(([id, t]) => `<a href="#${id}" data-to="${id}">${t}</a>`).join('');
   $('#cats').innerHTML = CATS.map(([id, t, en]) => {
     const l = all().filter(s => s.cat === id);
-    return `<section class="cat ${id}" id="${id}"><div class="in"><h2>${t} <span lang="en">${en}</span></h2><div class="grid">${l.map(card).join('')}${id === 'mine' ? `<button class="add" id="add-card">${ic('photo')}<b>Resim ekle</b><span>Oyuncak arabanın, ailenin ya da gezinizin fotoğrafı yapboz olsun</span></button>` : ''}</div></div></section>`;
+    return `<section class="cat ${id}" id="${id}"><div class="in"><h2>${t} <span lang="en">${en}</span></h2>${games(id)}<div class="grid">${l.map(card).join('')}${id === 'mine' ? `<button class="add" id="add-card">${ic('photo')}<b>Resim ekle</b><span>Oyuncak arabanın, ailenin ya da gezinizin fotoğrafı yapboz olsun</span></button>` : ''}</div></div></section>`;
   }).join('');
   $('#add-card').onclick = newPhoto;
   heroArt();
 }
 $('#jump').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $('#' + a.dataset.to).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); } };
-$('#cats').onclick = e => { const p = e.target.closest('[data-play]'), d = e.target.closest('[data-edit]'); if (d) editPhoto(find(d.dataset.edit)); else if (p) choose(find(p.dataset.play)); };
+$('#cats').onclick = e => { const g = e.target.closest('[data-game]'); if (g) return go(g.dataset.game); const p = e.target.closest('[data-play]'), d = e.target.closest('[data-edit]'); if (d) editPhoto(find(d.dataset.edit)); else if (p) choose(find(p.dataset.play)); };
 $('#start').onclick = () => { if (D.run && find(D.run.id)) go('oyun'); else choose(SCENES.find(s => !D.stars[s.id]) || SCENES[0]); };
 $('#hero-art').onclick = () => choose(SCENES[0]);
 $('#add-hero').onclick = newPhoto;
@@ -88,7 +92,9 @@ const picture = s => { if (!pics.has(s.src)) pics.set(s.src, new Promise((ok, no
 const dlg = $('#dlg');
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 function choose(s) {
-  dlg.innerHTML = `<h2>Kaç parça olsun?</h2><img class="prev" src="${s.src}" alt=""><div class="sizes">${SIZES.map(([n, c, r]) => `<button data-n="${n}" class="${n === D.pieces ? 'on' : ''}"><span class="mini-grid" style="grid-template-columns:repeat(${c},1fr)">${'<i></i>'.repeat(c * r)}</span><b>${n}</b><span lang="en">${NUMBERS[n]}</span></button>`).join('')}</div><button class="link" data-x>Vazgeç</button>`;
+  dlg.innerHTML = `<h2>Kaç parça olsun?</h2><img class="prev" src="${s.src}" alt=""><div class="sizes">${SIZES.map(([n, c, r]) => `<button data-n="${n}" class="${n === D.pieces ? 'on' : ''}"><span class="mini-grid" style="grid-template-columns:repeat(${c},1fr)">${'<i></i>'.repeat(c * r)}</span><b>${n}</b><span lang="en">${NUMBERS[n]}</span></button>`).join('')}</div><h3>Parçalarda ne olsun?</h3><div class="modes" role="group">${Object.entries(MODES).map(([k, [t, art]]) => `<button data-m="${k}"><i>${art || `<img src="${s.src}" alt="">`}</i>${t}</button>`).join('')}</div><button class="link" data-x>Vazgeç</button>`;
+  const mode = m => { Store.save({ mode: m }); for (const b of dlg.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m); for (const b of dlg.querySelectorAll('[data-n]')) b.disabled = +b.dataset.n > MODES[m][2]; };
+  mode(MODES[D.mode] ? D.mode : 'plain'); dlg.querySelector('.modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) mode(b.dataset.m); };
   dlg.querySelector('[data-x]').onclick = () => dlg.close();
   for (const b of dlg.querySelectorAll('[data-n]')) b.onclick = () => { dlg.close(); start(s, +b.dataset.n); };
   dlg.showModal();
@@ -99,20 +105,34 @@ function ask(title, text, yes, fn) {
 }
 
 /* ---------- Oyun ---------- */
-function start(s, n) { Store.save({ pieces: n, run: { id: s.id, n, seed: 1 + Math.floor(Math.random() * 1e9), placed: [] } }); cur = null; if (location.hash === '#oyun') { game?.destroy(); resume(); } else go('oyun'); }
+function start(s, n) { Store.save({ pieces: n, run: { id: s.id, n, mode: n > MODES[D.mode][2] ? 'plain' : D.mode, seed: 1 + Math.floor(Math.random() * 1e9), placed: [] } }); cur = null; if (location.hash === '#oyun') { game?.destroy(); resume(); } else go('oyun'); }
+/* Eşleştirme etiketleri: yuvada 5, parçada 2+3 gibi; read okunacak cümledir */
+function tagsFor(run) {
+  const { mode, n } = run; if (!mode || mode === 'plain') return null;
+  const slot = [], piece = [], read = [];
+  for (let i = 0; i < n; i++) {
+    const k = i + 1;
+    if (mode === 'abc') { const L = String.fromCharCode(65 + i); slot.push(L); piece.push(L.toLowerCase()); read.push(`Letter ${L}`); }
+    else if (mode === 'add') { const a = k === 1 ? 1 : 1 + (run.seed + i * 7) % (k - 1), b = k - a; slot.push(String(k)); piece.push(`${a}+${b}`); read.push(`${NUMBERS[a]} plus ${NUMBERS[b]} is ${NUMBERS[k]}`); }
+    else { slot.push(String(k)); piece.push(String(k)); read.push(NUMBERS[k]); }
+  }
+  return { slot, piece, read };
+}
 function resume() {
   const run = D.run, s = run && find(run.id), size = run && SIZES.find(z => z[0] === run.n); if (!s || !size) return false;
   cur = s; learn = null; $('#v-play').hidden = false; $('#stage').hidden = false; $('#learn').hidden = true;
   $('#v-play').className = 'view fixed ' + s.cat; $('#play-help').hidden = $('#play-ghost').hidden = false;
   $('#play-word').innerHTML = ic('say') + `<span><b lang="en">${esc(s.word)}</b><small>${esc(trOf(s.word, s))}</small></span>`;
   $('#play-ghost').setAttribute('aria-pressed', D.ghost); $('#play-count').textContent = `${run.placed.length} / ${run.n}`;
-  picture(s).then(img => {
+  const tags = tagsFor(run), font = document.fonts?.load('800 20px "Baloo 2"', '1Aa').catch(() => {});
+  Promise.race([font, new Promise(r => setTimeout(r, 900))]).then(() => picture(s)).then(img => {
     if (cur !== s || D.run !== run) return;
     game?.destroy();
-    game = globalThis.jigsaw = new Jigsaw({ stage: $('#stage'), img, cols: size[1], rows: size[2], seed: run.seed, placed: run.placed, ghost: D.ghost,
+    game = globalThis.jigsaw = new Jigsaw({ stage: $('#stage'), img, tags, cols: size[1], rows: size[2], seed: run.seed, placed: run.placed, ghost: D.ghost,
       onPlace(n, total, p) {
         run.placed.push(p.i); Store.save({ run }); Sound.tone('place');
-        $('#play-count').innerHTML = `${n} / ${total} <b lang="en">${NUMBERS[n]}</b>`; Sound.say(NUMBERS[n]);
+        const t = tags && (tags.slot[p.i] === tags.piece[p.i] ? tags.slot[p.i] : run.mode === 'add' ? `${tags.piece[p.i]}=${tags.slot[p.i]}` : `${tags.slot[p.i]} ${tags.piece[p.i]}`);
+        $('#play-count').innerHTML = `${n} / ${total} <b lang="en">${t || NUMBERS[n]}</b>`; Sound.say(tags ? tags.read[p.i] : NUMBERS[n]);
       },
       onDone() { if (cur === s) finish(s); } });
     Sound.say(s.word);
@@ -144,13 +164,13 @@ const label = on => { if (learn.phase !== 'explore') $('#learn').scrollTop = 0; 
 /* Kenara yakın kelime etiketi resmin dışına taşmasın diye içeri doğru açılır */
 const tag = (b, w) => { const x = parseFloat(b.style.left); b.classList.add('on'); if (x < 18) b.classList.add('l'); if (x > 82) b.classList.add('r'); b.querySelector('i').textContent = w; };
 function explore() {
-  const { s } = learn; learn.phase = 'explore'; label(true); const w = learn.sel, main = w === s.word;
-  $('#panel').innerHTML = `<div class="now"><button class="say" id="say-now" aria-label="Dinle">${ic('say')}</button><div><b lang="en">${esc(w)}</b><span>${esc(trOf(w, s))}</span>${sayOf(w) ? `<small>okunuşu: ${esc(sayOf(w))}</small>` : ''}</div></div>
+  const { s } = learn; learn.phase = 'explore'; label(true); const w = learn.sel, main = w === s.word, L = s.letters?.[w];
+  $('#panel').innerHTML = `<div class="now"><button class="say" id="say-now" aria-label="Dinle">${ic('say')}</button><div>${L ? `<em lang="en">${L} ${L.toLowerCase()}</em>` : ''}<b lang="en">${esc(w)}</b><span>${esc(trOf(w, s))}</span>${sayOf(w) ? `<small>okunuşu: ${esc(sayOf(w))}</small>` : ''}</div></div>
     ${s.spots.length ? `<p class="hint">Resimdeki noktalara dokun, İngilizcesini dinle.</p>` : ''}
     ${s.en ? `<button class="line" id="say-en">${ic('say')}<span><b lang="en">${esc(s.en)}</b><br>${esc(s.tr)}</span></button>` : ''}
     ${s.fact ? `<button class="line fact" id="say-fact">${ic('say')}<span><b>${s.cat === 'mine' ? 'Bizim notumuz' : 'Biliyor musun?'}</b><br>${esc(s.fact)}</span></button>` : ''}
     <button class="big" id="next">${s.spots.length ? 'Bul oyununa geç' : 'Seç oyununa geç'}</button>`;
-  $('#say-now').onclick = () => Sound.say(w, [trOf(w, s), 'tr']);
+  $('#say-now').onclick = () => Sound.say(L ? `Letter ${L}. ${w}.` : w, [trOf(w, s), 'tr']);
   if (s.en) $('#say-en').onclick = () => Sound.say(s.en, [s.tr, 'tr']);
   if (s.fact) $('#say-fact').onclick = () => Sound.say([s.fact, 'tr']);
   $('#next').onclick = () => s.spots.length ? findGame() : pickGame();
@@ -158,7 +178,7 @@ function explore() {
 }
 $('#pic').onclick = e => {
   const b = e.target.closest('.spot'); if (!b || !learn) return; const w = learn.s.spots[b.dataset.i][0];
-  if (learn.phase === 'explore') { learn.sel = w; explore(); Sound.say(w, [trOf(w, learn.s), 'tr']); }
+  if (learn.phase === 'explore') { const L = learn.s.letters?.[w]; learn.sel = w; explore(); Sound.say(L ? `Letter ${L}. ${w}.` : w, [trOf(w, learn.s), 'tr']); }
   else if (learn.phase === 'find' && !learn.wait) {
     const goal = learn.todo[0];
     if (w === goal) {
@@ -169,8 +189,8 @@ $('#pic').onclick = e => {
 };
 function findGame() { clearConfetti(); learn.phase = 'find'; learn.todo = shuffle(learn.s.spots.map(q => q[0])).slice(0, 3); learn.of = learn.todo.length; askFind(); }
 function askFind() {
-  label(false); const w = learn.todo[0], q = `Find: ${w}!`;
-  $('#panel').innerHTML = `<p class="hint">Dinle ve resimde bul (${learn.of - learn.todo.length + 1} / ${learn.of})</p><div class="now"><button class="say" id="say-now" aria-label="Tekrar dinle">${ic('say')}</button><div><b lang="en">${esc(w)}</b>${sayOf(w) ? `<small>okunuşu: ${esc(sayOf(w))}</small>` : ''}</div></div><p id="msg" role="status">Bulduğun noktaya dokun.</p>`;
+  label(false); const w = learn.todo[0], L = learn.s.letters?.[w], q = L ? `Find letter ${L}!` : `Find: ${w}!`;
+  $('#panel').innerHTML = `<p class="hint">Dinle ve resimde bul (${learn.of - learn.todo.length + 1} / ${learn.of})</p><div class="now"><button class="say" id="say-now" aria-label="Tekrar dinle">${ic('say')}</button><div>${L ? `<b lang="en">${L} ${L.toLowerCase()}</b><small>okunuşu: ${Lessons.LETTERSAY[L]}</small>` : `<b lang="en">${esc(w)}</b>${sayOf(w) ? `<small>okunuşu: ${esc(sayOf(w))}</small>` : ''}`}</div></div><p id="msg" role="status">Bulduğun noktaya dokun.</p>`;
   $('#say-now').onclick = () => Sound.say(q); Sound.say(q);
 }
 /* Ortak "dinle ve doğru resmi seç" sorusu */
@@ -293,6 +313,7 @@ function detailStep() {
 }
 
 /* ---------- Açılış ---------- */
+globalThis.App = { crop, esc, confetti };
 soundButtons();
 Store.photos().then(l => { mine = l; }, () => {}).then(route);
 if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href) && !globalThis.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

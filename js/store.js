@@ -1,7 +1,7 @@
 /* Kayıt: ilerleme localStorage'da, kendi fotoğraflarımız IndexedDB'de. İkisi de yoksa oyun hafızada çalışır. */
 {
 const KEY = 'kelime-yapbozu';
-const blank = () => ({ stars: {}, words: [], sound: true, ghost: true, pieces: 6, run: null });
+const blank = () => ({ stars: {}, words: [], sound: true, ghost: true, pieces: 12, mode: 'plain', traced: [], abc: 'en', run: null });
 let data = blank();
 try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 
@@ -18,7 +18,7 @@ const tx = async (mode, fn) => {
 globalThis.Store = {
   get data() { return data; },
   save(patch) { Object.assign(data, patch); try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } },
-  reset() { this.save({ stars: {}, words: [], run: null }); },
+  reset() { this.save({ stars: {}, words: [], traced: [], run: null }); },
   photos: () => tx('readonly', s => s.getAll()),
   putPhoto: p => tx('readwrite', s => s.put(p)),
   dropPhoto: id => tx('readwrite', s => s.delete(id)),

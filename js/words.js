@@ -222,6 +222,53 @@ pink|pembe|pink
 purple|mor|pörpıl
 brown|kahverengi|braun
 big|büyük|big
+jelly|jöle|celi
+kite|uçurtma|kayt
+lemon|limon|lemın
+note|nota|noot
+octopus|ahtapot|oktıpus
+pizza|pizza|piitsa
+queen|kraliçe|kwiin
+robot|robot|robat
+snail|salyangoz|sneyl
+umbrella|şemsiye|ambrelı
+whale|balina|veyl
+x-ray|röntgen|eks rey
+yo-yo|yoyo|yoyo
+guitar|gitar|gitar
+one|bir|van
+two|iki|tuu
+three|üç|trii
+four|dört|foor
+five|beş|fayv
+six|altı|siks
+seven|yedi|sevın
+eight|sekiz|eyt
+nine|dokuz|nayn
+ten|on|ten
+one to five|birden beşe|van tu fayv
+six to ten|altıdan ona|siks tu ten
+shapes|şekiller|şeyps
+circle|daire|sörkıl
+square|kare|skveır
+triangle|üçgen|trayengıl
+rectangle|dikdörtgen|rektengıl
+adding|toplama|eding
+taking away|çıkarma|teyking ıvey
+big and small|büyük ve küçük|big end smool
+plus|artı|plas
+minus|eksi|maynıs
+equals|eşittir|iikvılz
+tall|uzun|tool
+short|kısa|şort
+many|çok|meni
+few|az|fyuu
+A B C D|A, B, C, D harfleri|ey, bi, si, di
+E F G H|E, F, G, H harfleri|i, ef, ci, eyç
+I J K L|I, J, K, L harfleri|ay, cey, key, el
+M N O P|M, N, O, P harfleri|em, en, o, pi
+Q R S T|Q, R, S, T harfleri|kyu, ar, es, ti
+U V W X Y Z|U, V, W, X, Y, Z harfleri|yu, vi, dabılyu, eks, vay, zi
 small|küçük|smool`.split('\n').forEach(l => { const [en, tr, say] = l.split('|'); WORDS[en] = [tr, say]; });
 
 const NUMBERS = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty '
