@@ -6,7 +6,7 @@ const T = k => () => thingSvg(k), Z = t => () => glyphSvg(t);
 const POOL = [
   [['harf-oyunu', 'Harf oyununu oyna', 'harf-oyunu', 1, Z('ABC'), 'letters'], ['sayi-oyunu', 'Sayı oyununu oyna', 'sayi-oyunu', 1, Z('2+3'), 'math'], ['harf-ciz', '3 harf çiz', 'harf-ciz', 3, Z('Aa'), 'letters'], ['tekrar', 'Dinle ve tekrar et', 'tekrar', 1, T('smile'), 'red'], ['sayi-ciz', '3 sayı çiz', 'sayi-ciz', 3, Z('123'), 'math']],
   [['hafiza', 'Hafıza kartlarını bitir', 'hafiza', 1, T('cat'), 'memory'], ['gunluk', 'Günlük hayat oyna', 'gunluk', 1, T('brush teeth'), 'daily'], ['grupla', 'Eşle ve grupla oyna', 'grupla', 1, T('kite'), 'group'], ['kelimeler', 'Kelime oyununu oyna', 'kelimeler', 1, T('dog'), 'daily']],
-  [['masal', 'Bir masal dinle', 'masallar', 1, T('book'), 'tales'], ['yapboz', 'Bir yapboz yap', 'yapboz', 1, T('car'), 'cars'], ['boyama', 'Sayıyla bir resim boya', 'boyama', 1, T('flower'), 'life']],
+  [['masal', 'Bir masal dinle', 'masallar', 1, T('book'), 'tales'], ['yapboz', 'Bir yapboz yap', 'yapboz', 1, T('car'), 'cars'], ['boyama', 'Sayıyla bir resim boya', 'boyama', 1, T('flower'), 'life'], ['labirent', 'Labirentten çık', 'labirent', 1, T('snail'), 'lines']],
 ];
 const auto = (en, tr, a, b) => [en, tr, () => `<svg class="it" viewBox="-90 -100 180 200" aria-hidden="true">${Art.miniCar(0, 10, .74, a, b)}</svg>`];
 const STICKERS = [auto('red car', 'kırmızı araba', '#e5313f', '#b01c30'), auto('blue car', 'mavi araba', '#2779ee', '#1a4ea8'), auto('green car', 'yeşil araba', '#3dae4c', '#247a35'), auto('purple car', 'mor araba', '#8a50c9', '#5f3396'), auto('orange car', 'turuncu araba', '#ff8a2b', '#d4600f'), auto('pink car', 'pembe araba', '#ff7fae', '#d9477b'),

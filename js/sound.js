@@ -9,7 +9,9 @@ globalThis.claude?.use?.('tts').then(t => { claudeTts = t; }, () => {});
 const norm = v => v.lang.replace('_', '-').toLowerCase();
 const pick = lang => { const base = lang.slice(0, 2), l = voices.filter(v => norm(v).startsWith(base)); return l.find(v => norm(v) === lang.toLowerCase() && v.localService) || l.find(v => norm(v) === lang.toLowerCase()) || l[0]; };
 
+const native = globalThis.Cihaz;
 const sayOne = (text, lang) => new Promise(done => {
+  if (native) return native.langs.includes(lang.slice(0, 2)) ? native.speak(text, lang).then(done) : done();
   const v = pick(lang);
   if (synth && v) {
     const u = globalThis.__u = new SpeechSynthesisUtterance(text);
@@ -21,16 +23,17 @@ const sayOne = (text, lang) => new Promise(done => {
 globalThis.Sound = {
   /* Sonraki okumanın önüne eklenir: ekran adı, sonra o ekranın sorusu */
   lead: null,
-  get canSpeak() { return voices.length > 0 || !!claudeTts; },
-  /* say('fox') ya da say(['fox','en'], ['tilki','tr']) sırayla okur; yeni çağrı eskisini susturur */
+  get canSpeak() { return native ? native.langs.length > 0 : voices.length > 0 || !!claudeTts; },
+  /* say('fox', ['tilki','tr']): İngilizcenin hemen ardından Türkçesi verilirse önce Türkçesi okunur. Yeni çağrı eskisini susturur */
   async say(...parts) {
     if (this.lead) { parts = [...this.lead, ...parts]; this.lead = null; }
     if (!Store.data.sound) return;
-    const me = ++turn; synth?.cancel();
+    const tr = p => Array.isArray(p) && p[1] === 'tr'; parts = [...parts]; for (let i = 0; i + 1 < parts.length; i++) if (!tr(parts[i]) && tr(parts[i + 1])) { [parts[i], parts[i + 1]] = [parts[i + 1], parts[i]]; i++; }
+    const me = ++turn; synth?.cancel(); native?.hush();
     if (synth && !voices.length) load();
     for (const p of parts) { const [t, l] = Array.isArray(p) ? p : [p, 'en']; if (!t) continue; await sayOne(t, l === 'tr' ? 'tr-TR' : 'en-US'); if (me !== turn) return; }
   },
-  hush() { turn++; synth?.cancel(); try { claudeTts?.stop(); } catch {} },
+  hush() { turn++; synth?.cancel(); native?.hush(); try { claudeTts?.stop(); } catch {} },
   tone(kind) {
     if (!Store.data.sound) return;
     try {

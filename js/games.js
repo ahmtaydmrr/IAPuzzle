@@ -3,15 +3,16 @@
 const { rand, shuffle, sample, thingSvg, glyphSvg, rounds, begin, ic, TRNUM } = Lessons.tools;
 const D = Store.data, $ = s => document.querySelector(s), box = () => $('#lesson');
 const tr = k => WORDS[k][0], up = t => t.charAt(0).toLocaleUpperCase('tr') + t.slice(1);
+const both = (en, t) => [en, [t, 'tr']];
 /* Hepsi bitmeden aynısını tekrar vermez */
 const deck = l => { let left = []; return () => { if (!left.length) left = shuffle(l); return left.pop(); }; };
 
 /* ---------- Hafıza kartları ---------- */
 const PICS = ['apple', 'ball', 'cat', 'dog', 'fish', 'guitar', 'ice cream', 'kite', 'lemon', 'octopus', 'pizza', 'robot', 'snail', 'train', 'umbrella', 'whale', 'zebra', 'star', 'car', 'balloon', 'bus', 'sock', 'shoe', 'banana', 'book', 'flower'];
 const PAIRS = {
-  resim: n => sample(PICS, n).map(k => [0, 1].map(() => ({ html: thingSvg(k), label: tr(k), say: [k] }))),
+  resim: n => sample(PICS, n).map(k => [0, 1].map(() => ({ html: thingSvg(k), label: tr(k), say: both(k, tr(k)) }))),
   harf: n => sample(Object.keys(ABC), n).map(L => [L, L.toLowerCase()].map(x => ({ html: glyphSvg(x), label: x, say: [`Letter ${L}.`] }))),
-  sayi: n => shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, n).map(m => { const k = PICS[[0, 1, 17, 18][m % 4]]; return [{ html: glyphSvg(String(m)), label: String(m), say: [NUMBERS[m]] }, { html: `<span class="few n${m}">${thingSvg(k).repeat(m)}</span>`, label: `${m} ${tr(k)}`, say: [NUMBERS[m]] }]; }),
+  sayi: n => shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, n).map(m => { const k = PICS[[0, 1, 17, 18][m % 4]]; return [{ html: glyphSvg(String(m)), label: String(m), say: both(NUMBERS[m], TRNUM[m]) }, { html: `<span class="few n${m}">${thingSvg(k).repeat(m)}</span>`, label: `${m} ${tr(k)}`, say: both(NUMBERS[m], TRNUM[m]) }]; }),
 };
 function memory() {
   const alive = begin(), kind = PAIRS[D.memKind] ? D.memKind : 'resim', size = [6, 12, 16].includes(D.memSize) ? D.memSize : 6, pairs = size / 2;
@@ -45,7 +46,6 @@ const GROUPS = {
 const HUES = { red: '#e5313f', blue: '#2779ee', yellow: '#ffc21f', green: '#3dae4c', purple: '#8a50c9', orange: '#ff8a2b' };
 const { C, R, P, star } = Art, SHAPES = { circle: f => C(0, 0, 66, f), square: f => R(-60, -60, 120, 120, f, 8), triangle: f => P('M0 -68 L72 58 L-72 58Z', f, `stroke="${f}" stroke-width="10" stroke-linejoin="round"`), star: f => star(0, 6, 80, f), heart: f => P('M0 66 Q-78 8 -68 -30 Q-54 -72 0 -34 Q54 -72 68 -30 Q78 8 0 66Z', f) };
 const shape = (k, c) => `<svg class="it" viewBox="-90 -100 180 200" aria-hidden="true">${SHAPES[k](HUES[c])}</svg>`;
-const both = (en, t) => [en, [t, 'tr']];
 
 const SORTS = [
   () => { const [a, b] = sample(['red', 'blue', 'yellow', 'green'], 2), l = ['circle', 'square', 'triangle', 'star', 'heart']; return { en: 'Sort by color', tr: 'Renklerine göre ayır', sides: [a, b].map(c => [shape('circle', c), c, tr(c)]), items: [a, b].flatMap((c, i) => sample(l, 3).map(k => [shape(k, c), i, c, tr(c)])) }; },
@@ -65,7 +65,7 @@ function sorting() {
       root.querySelector('.bask').onclick = e => {
         const b = e.target.closest('[data-s]'); if (!b || n >= items.length) return; const it = items[n];
         if (+b.dataset.s !== it[1]) { api.miss(`Bir daha bak: ${it[3]}.`); b.classList.remove('no'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 450); Sound.say(...both(it[2], it[3])); return; }
-        b.querySelector('.got').insertAdjacentHTML('beforeend', it[0]); n++; show(); if (n === items.length) api.win(); else { Sound.tone('place'); api.msg(up(it[3])); Sound.say(it[2]); }
+        b.querySelector('.got').insertAdjacentHTML('beforeend', it[0]); n++; show(); if (n === items.length) api.win(); else { Sound.tone('place'); api.msg(up(it[3])); Sound.say(...both(it[2], it[3])); }
       };
     },
   };
@@ -75,7 +75,7 @@ function grouping(kind, i) {
   if (kind === 'sirada') {
     const hues = i % 2 === 0, toks = hues ? sample(Object.keys(HUES), 4) : sample(['apple', 'car', 'fish', 'star', 'ball', 'cat', 'banana', 'bus'], 4), sh = sample(Object.keys(SHAPES), 1)[0], draw = k => hues ? shape(sh, k) : thingSvg(k);
     const unit = i < 2 ? [0, 1] : sample([[0, 0, 1], [0, 1, 1], [0, 1, 2]], 1)[0], seq = Array.from({ length: 6 }, (_, j) => toks[unit[j % unit.length]]), ans = seq[5], opts = [...new Set([toks[0], toks[1], toks[2]])];
-    return { text: 'What comes next?', tr: 'Sırada ne var?', say: both('What comes next?', 'Sırada ne var?'), cls: 'pat', vis: seq.map((k, j) => `<i class="${j === 5 ? 'q' : ''}">${j === 5 ? '?' : draw(k)}</i>`).join(''), grid: 'three', opts: shuffle(opts).map(k => ({ html: draw(k), label: tr(k), ok: k === ans, say: [k] })), yes: seq.map(tr).join(', '), done: both(`Yes! ${ans}.`, tr(ans)), retry: `Baştan söyleyelim: ${seq.slice(0, 5).map(tr).join(', ')}...` };
+    return { text: 'What comes next?', tr: 'Sırada ne var?', say: both('What comes next?', 'Sırada ne var?'), cls: 'pat', vis: seq.map((k, j) => `<i class="${j === 5 ? 'q' : ''}">${j === 5 ? '?' : draw(k)}</i>`).join(''), grid: 'three', opts: shuffle(opts).map(k => ({ html: draw(k), label: tr(k), ok: k === ans, say: both(k, tr(k)) })), yes: seq.map(tr).join(', '), done: both(`Yes! ${ans}.`, tr(ans)), retry: `Baştan söyleyelim: ${seq.slice(0, 5).map(tr).join(', ')}...` };
   }
   const keys = Object.keys(GROUPS); let [a, b] = sample(keys, 2); while ([a, b].includes('toy') && [a, b].includes('car')) [a, b] = sample(keys, 2);
   const odd = sample(GROUPS[b][2], 1)[0], same = i < 2 ? Array(3).fill(sample(GROUPS[a][2], 1)[0]) : sample(GROUPS[a][2], 3);
@@ -149,8 +149,8 @@ function repeat() {
       box().innerHTML = `${tabs}<div class="quizbox talk"><div class="top">${row()}</div><div class="vis one">${draw(w)}</div><div class="now"><button class="say" id="say-now" aria-label="Dinle">${ic('say')}</button><div><b lang="en">${w}</b><span>${tr(w)}${WORDS[w][1] ? ` <small>Okunuşu: ${WORDS[w][1]}</small>` : ''}</span></div></div><button id="speak" class="big"></button><p id="msg" role="status"></p><button class="link" id="skip">Sonraki kelime</button></div>`;
       const face = () => { $('#speak').innerHTML = deaf ? 'Söyledim!' : ic('mic') + 'Şimdi sen söyle'; }; face();
       $('#msg').textContent = deaf ? 'Dinle, yüksek sesle söyle, sonra düğmeye bas.' : 'Dinle, sonra mikrofona basıp söyle.';
-      $('#say-now').onclick = () => { Voice.stop(); $('#speak').classList.remove('on'); face(); Sound.say(w); }; $('#skip').onclick = () => { i++; step(); };
-      if (i) Sound.say(w); else Sound.say([Kid.name ? `Hadi ${Kid.name}! Dinle ve tekrar et.` : 'Dinle ve tekrar et.', 'tr'], w);
+      $('#say-now').onclick = () => { Voice.stop(); $('#speak').classList.remove('on'); face(); Sound.say(...both(w, tr(w))); }; $('#skip').onclick = () => { i++; step(); };
+      if (i) Sound.say(...both(w, tr(w))); else Sound.say([Kid.name ? `Hadi ${Kid.name}! Dinle ve tekrar et.` : 'Dinle ve tekrar et.', 'tr'], ...both(w, tr(w)));
       let over = false;
       const good = () => {
         over = true; stars[i] = true; box().querySelector('.top').innerHTML = row(); $('#speak').disabled = true; $('#msg').textContent = `${Kid.call('Aferin')} “${w}” dedin.`; Sound.tone('star'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], w);

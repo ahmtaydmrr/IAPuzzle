@@ -105,13 +105,13 @@ function open(id) {
     };
     $('#palette').onclick = e => {
       const b = e.target.closest('[data-c]'); if (!b) return; color = b.dataset.c; const k = COLORS.find(q => q[0] === color);
-      for (const o of $('#palette').children) o.setAttribute('aria-pressed', o === b); $('#color-name').innerHTML = `<b lang="en">${k[2]}</b> ${k[3]}`; Sound.say(num ? `${NUMBERS[+b.textContent]}. ${k[2]}` : k[2], [k[3], 'tr']);
+      for (const o of $('#palette').children) o.setAttribute('aria-pressed', o === b); $('#color-name').innerHTML = `<b lang="en">${k[2]}</b> ${k[3]}`; Sound.say(num ? `${NUMBERS[+b.textContent]}. ${k[2]}` : k[2], [num ? `${b.textContent}. ${k[3]}` : k[3], 'tr']);
     };
     const fill = i => {
       const want = p.r[i][1];
       if (num) {
         if (st.f[i]) return;
-        if (want !== color) { const k = COLORS.find(q => q[0] === want); Sound.tone('no'); $('#color-name').innerHTML = `Burası ${pal.indexOf(k) + 1} numara: <b lang="en">${k[2]}</b> ${k[3]}`; Sound.say(`${NUMBERS[pal.indexOf(k) + 1]}. ${k[2]}`, [k[3], 'tr']); return; }
+        if (want !== color) { const k = COLORS.find(q => q[0] === want); Sound.tone('no'); $('#color-name').innerHTML = `Burası ${pal.indexOf(k) + 1} numara: <b lang="en">${k[2]}</b> ${k[3]}`; Sound.say(`${NUMBERS[pal.indexOf(k) + 1]}. ${k[2]}`, [`Burası ${pal.indexOf(k) + 1} numara. ${k[3]}.`, 'tr']); return; }
       }
       if (st.f[i] === color) return;
       undo.push({ i, was: st.f[i] }); st.f[i] = color; region(i).setAttribute('fill', hex[color]); numbers(); save(); Sound.tone('place');
