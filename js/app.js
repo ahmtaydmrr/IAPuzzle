@@ -30,8 +30,8 @@ const starRow = n => `<span class="stars" aria-label="${n} yıldız">${[1, 2, 3]
 /* Bölümler: adres -> [başlık, içindeki resim grupları] */
 const ROOMS = { yapboz: ['Yapboz', ['cars', 'animals', 'nature', 'life']], harfler: ['Harfler', ['letters']], matematik: ['Matematik', ['math']], resimlerim: ['Bizim resimler', ['mine']] };
 const roomOf = s => Object.keys(ROOMS).find(k => ROOMS[k][1].includes(s?.cat)) || 'yapboz';
-const VIEW = { oyun: 'play', kelimeler: 'words', resim: 'add', boyama: 'gallery' }, VIEW_IDS = ['home', 'cat', 'play', 'game', 'words', 'add', 'gallery', 'paint'];
-const viewOf = h => VIEW[h] || (ROOMS[h] ? 'cat' : Lessons.GAMES[h] ? 'game' : h.startsWith('boya-') ? 'paint' : 'home');
+const VIEW = { oyun: 'play', kelimeler: 'words', resim: 'add', boyama: 'gallery', masallar: 'stories', gorev: 'quest' }, VIEW_IDS = ['home', 'stories', 'story', 'quest', 'cat', 'play', 'game', 'words', 'add', 'gallery', 'paint'];
+const viewOf = h => VIEW[h] || (ROOMS[h] ? 'cat' : Lessons.GAMES[h] ? 'game' : h.startsWith('boya-') ? 'paint' : h.startsWith('masal-') ? 'story' : 'home');
 /* say: yeni ekran açılınca okunacak sözler */
 let line = null;
 const go = (h, ...say) => { line = say.length ? say : null; if (location.hash.slice(1) === h) route(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); route(); } };
@@ -40,12 +40,13 @@ function route() {
   const h = location.hash.slice(1); clearConfetti(); let v = viewOf(h);
   if (v === 'play' && !cur && !resume()) v = 'home';
   if (v === 'paint' && !Paint.PAGES.some(p => 'boya-' + p.id === h)) v = 'gallery';
+  if (v === 'story' && !Stories.STORIES.some(s => 'masal-' + s.id === h)) v = 'stories';
   if (v === 'add' && !draft) draft = {};
   if (v !== 'play') { game?.destroy(); game = null; cur = null; learn = null; Sound.hush(); }
   if (v !== 'add') draft = null;
-  Lessons.stop(); Voice.stop(); Sound.lead = line; line = null;
+  Lessons.stop(); Quest.leave(); $('#tale').innerHTML = ''; Voice.stop(); Sound.lead = line; line = null;
   for (const k of VIEW_IDS) $('#v-' + k).hidden = k !== v;
-  ({ home, cat: () => room(h), words: wordsView, add: addView, play() {}, game: () => Lessons.open(h), gallery: Paint.gallery, paint: () => Paint.open(h.slice(5)) })[v]();
+  ({ home, cat: () => room(h), words: wordsView, add: addView, play() {}, game: () => Lessons.open(h), gallery: Paint.gallery, paint: () => Paint.open(h.slice(5)), stories: Stories.shelf, story: () => Stories.open(h.slice(6)), quest: () => Quest.view() })[v]();
   if (Sound.lead) Sound.say();
   if (shown !== v + h) scrollTo(0, 0); shown = v + h;
 }
@@ -54,8 +55,8 @@ let popped = '';
 addEventListener('popstate', () => { popped = location.href; route(); });
 addEventListener('hashchange', () => { const twice = popped === location.href; popped = ''; if (!twice) route(); });
 
-function soundButtons() { for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery')) { b.innerHTML = ic(D.sound ? 'say' : 'mute'); b.setAttribute('aria-label', D.sound ? 'Sesi kapat' : 'Sesi aç'); b.setAttribute('aria-pressed', D.sound); } }
-for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery')) b.onclick = () => { if (D.sound) Sound.hush(); Store.save({ sound: !D.sound }); soundButtons(); if (D.sound) { Sound.tone('star'); if (!Sound.canSpeak) toast('Bu cihazda okuma sesi yok. Kelimelerin okunuşu yazıyla gösterilir.'); } };
+function soundButtons() { for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery,#sound-shelf,#sound-tale,#sound-quest')) { b.innerHTML = ic(D.sound ? 'say' : 'mute'); b.setAttribute('aria-label', D.sound ? 'Sesi kapat' : 'Sesi aç'); b.setAttribute('aria-pressed', D.sound); } }
+for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery,#sound-shelf,#sound-tale,#sound-quest')) b.onclick = () => { if (D.sound) Sound.hush(); Store.save({ sound: !D.sound }); soundButtons(); if (D.sound) { Sound.tone('star'); if (!Sound.canSpeak) toast('Bu cihazda okuma sesi yok. Kelimelerin okunuşu yazıyla gösterilir.'); } };
 
 /* ---------- Ana sayfa ---------- */
 const card = s => `<div class="card"><button data-play="${esc(s.id)}"><img src="${s.src}" alt="" loading="lazy" width="400" height="300"><b lang="en">${esc(s.word)}</b><span>${esc(trOf(s.word, s))}</span>${starRow(D.stars[s.id] || 0)}</button>${s.cat === 'mine' ? `<button class="round mini" data-edit="${esc(s.id)}" aria-label="${esc(s.word)} resmini düzenle">${ic('edit')}</button>` : ''}</div>`;
@@ -64,6 +65,7 @@ const games = id => { const g = Object.entries(Lessons.GAMES).filter(([, q]) => 
 const art = (body, box = '0 0 400 300') => `<svg viewBox="${box}" aria-hidden="true">${body}</svg>`, put = (k, x, y, z, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${z})">${THINGS[k]()}</g>`;
 const crayon = (x, y, rot, a, b) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-17 -62L-7 -92L7 -92L17 -62Z" fill="${b}"/><rect x="-21" y="-64" width="42" height="150" rx="7" fill="${a}"/><rect x="7" y="-64" width="14" height="150" rx="7" fill="${b}"/><rect x="-21" y="-34" width="42" height="9" fill="#fff"/><rect x="-21" y="52" width="42" height="9" fill="#fff"/></g>`;
 const MENU = [
+  ['gorev', 'Günün görevi', '<span id="q3"></span>'],
   ['yapboz', 'Yapboz', '<canvas id="hero-canvas"></canvas>'],
   ['kelimeler', 'İngilizce kelimeler', () => art(`<path d="M196 26H372Q392 26 392 46V122Q392 142 372 142H262L214 178L222 142H196Q176 142 176 122V46Q176 26 196 26Z" fill="#fff"/>${glyphs('dog', 284, 44, 74, '#241a45', 16)}${put('dog', 128, 196, 1.45)}`)],
   ['harfler', 'Harfler', () => art(glyphs('A', 84, 60, 170, '#ffd12e', 19, '#241a45') + glyphs('B', 206, 40, 170, '#ff8fb8', 19, '#241a45') + glyphs('C', 326, 74, 170, '#7fe0c0', 19, '#241a45'))],
@@ -72,10 +74,12 @@ const MENU = [
   ['hafiza', 'Hafıza kartları', () => art([[78, -9, 0], [200, 0, 1], [322, 9, 0]].map(([x, r, b]) => `<g transform="translate(${x} 152) rotate(${r})"><rect x="-56" y="-84" width="112" height="168" rx="18" fill="#241a45" opacity=".25" transform="translate(4 7)"/><rect x="-56" y="-84" width="112" height="168" rx="18" fill="${b ? '#ffd12e' : '#fff'}"/>${b ? '<path d="M0 -40L12 -13 41 -10 19 9 26 38 0 23 -26 38 -19 9 -41 -10 -12 -13Z" fill="#fff"/>' : `<g transform="scale(.64)">${THINGS.cat()}</g>`}</g>`).join(''))],
   ['grupla', 'Eşle ve grupla', () => art(`<circle cx="82" cy="88" r="50" fill="#ff5d6c"/><circle cx="200" cy="88" r="50" fill="#ffd12e"/><circle cx="318" cy="88" r="50" fill="#ff5d6c"/><rect x="36" y="172" width="92" height="92" rx="12" fill="#5fd0ff"/><path d="M200 168L252 262H148Z" fill="#7fe0a0" stroke="#7fe0a0" stroke-width="10" stroke-linejoin="round"/><rect x="272" y="172" width="92" height="92" rx="12" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="16 12"/><path d="M300 204Q302 188 318 188Q336 190 336 206Q334 218 318 224V234M318 249V250" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`)],
   ['gunluk', 'Günlük hayat', () => art(put('sunny', 78, 74, .72) + put('brush teeth', 214, 164, 1.38) + put('sock', 352, 226, .62) + put('soap', 66, 230, .6))],
+  ['masallar', 'Masallar', () => art(`<circle cx="322" cy="62" r="40" fill="#fff1b8"/><circle cx="304" cy="52" r="36" fill="var(--c)"/><path d="M200 118Q120 74 36 100V262Q120 238 200 278Q280 238 364 262V100Q280 74 200 118Z" fill="#e5313f"/><path d="M200 122Q124 84 50 106V246Q124 226 200 262Z" fill="#fff"/><path d="M200 122Q276 84 350 106V246Q276 226 200 262Z" fill="#f1e8d6"/><path d="M232 142Q280 122 326 128M232 172Q280 152 326 158M232 202Q280 182 326 188" stroke="#c4b490" stroke-width="8" stroke-linecap="round" fill="none"/>${put('star', 124, 172, .62, -8)}${put('star', 92, 46, .3, 10)}${put('star', 206, 44, .4, -10)}`)],
   ['resimlerim', 'Bizim resimler', () => art(`<g transform="rotate(-8 130 150)"><rect x="24" y="50" width="200" height="190" rx="8" fill="#fff"/><rect x="38" y="64" width="172" height="136" fill="#7fd0f5"/><path d="M38 170Q124 140 210 176V200H38Z" fill="#3dae4c"/></g>${put('car', 120, 152, .95, -8)}<g transform="translate(290 164)"><path d="M-44 -62L-26 -88H26L44 -62Z" fill="#3b3f66"/><rect x="-92" y="-64" width="184" height="134" rx="24" fill="#23263a"/><rect x="-92" y="-22" width="184" height="50" fill="#e5313f"/><circle r="52" cy="4" fill="#fff"/><circle r="40" cy="4" fill="#23263a"/><circle r="26" cy="4" fill="#2f7df0"/><circle cx="-10" cy="-8" r="9" fill="#d9f3ff"/><circle cx="68" cy="-42" r="9" fill="#ffd12e"/></g>`)],
 ];
 function home() {
   if (!$('#menu').children.length) $('#menu').innerHTML = MENU.map(([id, t, a]) => `<button class="m-${id}" data-go="${id}"><span class="art">${typeof a === 'string' ? a : a()}</span><b>${t}</b></button>`).join('');
+  $('#q3').innerHTML = Quest.tile();
   $('#hello').innerHTML = Kid.name ? `Hoş geldin, <b>${esc(Kid.name)}!</b>` : 'Adın ne?';
   heroArt(); if (!Kid.name && !D.nameAsked) { Store.save({ nameAsked: true }); askName(); }
 }
@@ -112,6 +116,8 @@ function obey(raw) {
   if (has('ses') && has('aç')) { Store.save({ sound: true }); soundButtons(); toast('Ses açıldı.'); Sound.tone('star'); return true; }
   if (has('boya')) { const p = Paint.PAGES.find(p => !p.free && like(WORDS[p.word][0])); return p ? ok('boya-' + p.id, `${WORDS[p.word][0]} boyayalım`) : ok('boyama', 'Boyama'); }
   const draw = has('yaz', 'çiz'); if (draw && has('ad')) return ok('ad-ciz', 'Adını yazalım'); if (draw && has('harf')) return ok('harf-ciz', 'Harf çizelim'); if (draw && has('sayı', 'rakam')) return ok('sayi-ciz', 'Sayı çizelim');
+  if (has('görev')) return ok('gorev', 'Günün görevi');
+  if (has('masal', 'hikaye', 'hikâye', 'öykü')) { const m = Stories.STORIES.find(s => lowTR(s.t).split(' ').some(q => q.length > 3 && words.some(w => w.startsWith(q)))); return m ? ok('masal-' + m.id, m.t) : ok('masallar', 'Masallar'); }
   if (has('hafıza', 'kart')) return ok('hafiza', 'Hafıza kartları');
   if (has('grup', 'eşle', 'farklı', 'ayır')) return ok('grupla', 'Eşle ve grupla');
   if (has('günlük', 'çöp')) return ok('gunluk', 'Günlük hayat');
@@ -151,6 +157,7 @@ function room(id) {
 $('#jump').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $('#' + a.dataset.to).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); } };
 $('#cats').onclick = e => { const g = e.target.closest('[data-game]'); if (g) return go(g.dataset.game); const p = e.target.closest('[data-play]'), d = e.target.closest('[data-edit]'); if (d) editPhoto(find(d.dataset.edit)); else if (p) choose(find(p.dataset.play)); };
 for (const b of $$('[data-home]')) b.onclick = () => { const g = Lessons.GAMES[location.hash.slice(1)]; go(g ? Object.keys(ROOMS).find(k => ROOMS[k][1].includes(g[0])) || (g[0] === 'words' ? 'kelimeler' : '') : location.hash === '#resim' ? 'resimlerim' : ''); };
+$('#tale-back').onclick = () => go('masallar');
 $('#play-home').onclick = () => go(roomOf(cur));
 $('#paint-back').onclick = () => go('boyama');
 $('#reset').onclick = () => ask('Yıldızlar ve kelimeler sıfırlansın mı?', 'Eklediğiniz resimler ve boyamalar kalır.', 'Sıfırla', () => { Store.reset(); toast('Sıfırlandı.'); });
@@ -238,6 +245,7 @@ function confetti() {
   clearConfetti(); document.body.append(b); setTimeout(() => b.remove(), 3400);
 }
 function finish(s) {
+  Quest.hit('yapboz', true);
   const n = D.run?.n || D.pieces;
   Store.save({ run: null, words: [...new Set([...D.words, s.word, ...s.spots.map(q => q[0])])] });
   Sound.tone('win'); confetti(); game?.destroy(); game = null; award(1);
@@ -330,7 +338,7 @@ $('#word-game').onclick = () => {
   const step = () => {
     if ($('#v-words').hidden || theme !== mark || !box.querySelector('.game')) return;
     if (i === goals.length) {
-      confetti(); Sound.tone('win'); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Store.save({ words: [...new Set([...D.words, ...goals.map(g => g.w)])] });
+      confetti(); Sound.tone('win'); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Store.save({ words: [...new Set([...D.words, ...goals.map(g => g.w)])] }); Quest.hit('kelimeler');
       box.innerHTML = `<div class="empty"><h2>${esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${goals.length} kelimenin ${good} tanesini ilk seferde bildin.</p><div class="row"><button class="big" id="g-again">Bir daha oyna</button><button class="big alt" id="g-back">Kelimelerime dön</button></div></div>`;
       $('#g-again').onclick = () => $('#word-game').click(); $('#g-back').onclick = wordsView; return;
     }
@@ -416,7 +424,9 @@ async function addMine({ word, tr, src, note }) {
   try { await Store.putPhoto(rec); } catch { toast('Resim bu tarayıcıda saklanamadı; sayfa kapanınca silinir.'); }
   choose(rec);
 }
-globalThis.App = { crop, esc, confetti, ask, askName, askMic, addMine };
+/* Küçük pencere: data-y evet, data-x kapat */
+function modal(html, yes) { dlg.innerHTML = html; dlg.querySelector('[data-x]').onclick = () => dlg.close(); const y = dlg.querySelector('[data-y]'); if (y) y.onclick = () => { dlg.close(); yes(); }; dlg.showModal(); }
+globalThis.App = { go, toast, modal, busy: () => dlg.open, crop, esc, confetti, ask, askName, askMic, addMine };
 soundButtons();
 Store.photos().then(l => { mine = l; }, () => {}).then(route);
 if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href) && !globalThis.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

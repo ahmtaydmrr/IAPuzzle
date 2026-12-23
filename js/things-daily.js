@@ -16,6 +16,7 @@ const pot = P('M-40 26 L40 26 L30 80 L-30 80Z', '#d9693a') + P('M14 26 L40 26 L3
 const leaf = (x, y, r, s = 1) => G(`translate(${x} ${y}) rotate(${r}) scale(${s})`, P('M0 0 Q8 -26 40 -24 Q34 4 0 0Z', '#4fb85a'), L('M2 -1 Q16 -14 32 -20', '#2c7f3c', 3));
 const shirt = (a, b, ex = '') => P('M-28 -56 L-74 -30 L-60 4 L-42 -4 L-42 66 L42 66 L42 -4 L60 4 L74 -30 L28 -56 Q0 -36 -28 -56Z', a) + P('M20 -51 L28 -56 L74 -30 L60 4 L42 -4 L42 66 L18 66 Q30 0 20 -51Z', b) + L('M-28 -56 Q0 -36 28 -56', '#fff', 6) + ex;
 
+Art.face = face;
 Object.assign(THINGS, {
   /* Dişler */
   toothpaste: () => G('rotate(-24 0 0)', P('M-70 -26 L36 -32 L36 32 L-70 26Z', '#2f7df0'), P('M-70 4 L36 6 L36 32 L-70 26Z', '#1a55b8'), R(36, -15, 24, 30, '#e5313f', 5), R(-80, -30, 14, 60, '#1a4ea8', 3), star(-20, -2, 17, '#fff')) + P('M52 -32 Q72 -36 78 -20 Q82 -6 68 -8 Q58 -8 52 -20Z', '#fff', 'stroke="#8ed8f5" stroke-width="3"'),

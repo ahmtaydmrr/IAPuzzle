@@ -33,7 +33,7 @@ function memory() {
   const won = () => {
     const n = tries <= pairs * 1.7 ? 3 : tries <= pairs * 2.6 ? 2 : 1;
     box().insertAdjacentHTML('beforeend', `<div class="quizbox won"><span class="stars">${[1, 2, 3].map(q => `<i class="${q <= n ? 'on' : ''}">${ic('star')}</i>`).join('')}</span><h2>${App.esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${pairs} eşi ${tries} denemede buldun.</p><button class="big" id="q-again">Bir daha oyna</button></div>`);
-    box().querySelector('.deck').remove(); $('#msg').remove(); $('#q-again').onclick = memory; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!');
+    box().querySelector('.deck').remove(); $('#msg').remove(); $('#q-again').onclick = memory; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Quest.hit(Lessons.at);
   };
 }
 
@@ -143,7 +143,7 @@ function repeat() {
     if (i === list.length) {
       const n = stars.filter(Boolean).length;
       box().innerHTML = `${tabs}<div class="quizbox won">${row()}<h2>${App.esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${n ? `${n} yıldız topladın. ` : ''}${list.length} İngilizce kelimeyi dinleyip söyledin.</p><button class="big" id="q-again">Yeni kelimeler</button></div>`;
-      $('#q-again').onclick = repeat; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!');
+      $('#q-again').onclick = repeat; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Quest.hit(Lessons.at);
     } else {
       const w = list[i]; bad = 0;
       box().innerHTML = `${tabs}<div class="quizbox talk"><div class="top">${row()}</div><div class="vis one">${draw(w)}</div><div class="now"><button class="say" id="say-now" aria-label="Dinle">${ic('say')}</button><div><b lang="en">${w}</b><span>${tr(w)}${WORDS[w][1] ? ` <small>Okunuşu: ${WORDS[w][1]}</small>` : ''}</span></div></div><button id="speak" class="big"></button><p id="msg" role="status"></p><button class="link" id="skip">Sonraki kelime</button></div>`;

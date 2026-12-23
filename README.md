@@ -1,6 +1,6 @@
 # Minik Okul
 
-Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz, İngilizce kelimeler, harfler, matematik, boyama, hafıza kartları, eşle ve grupla, günlük hayat ve bizim resimler.
+Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz, İngilizce kelimeler, harfler, matematik, boyama, hafıza kartları, eşle ve grupla, günlük hayat, masallar ve bizim resimler.
 
 ## Neler var?
 
@@ -21,6 +21,8 @@ Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz
 - **Hafıza kartları:** 6, 12 ya da 16 kart. Aynı resimler, büyük küçük harfler ya da sayı ile o kadar nesne eşlenir.
 - **Eşle ve grupla:** Hangisi farklı, sırada ne var (örüntü) ve renge, şekle, boya ya da türe göre ayırma.
 - **Günlük hayat:** İşleri sıraya koyma (diş fırçalama, el yıkama, sabah, akşam, karşıya geçme, çiçek yetiştirme, dışarı çıkma), “ne lazım?” soruları ve çöpü doğru kutuya ayırma.
+- **Masallar:** Altı özgün resimli masal (yardım etmek, sabır ve kurallar, paylaşmak, ilk gün heyecanı, doğruyu söylemek, beklemeyi öğrenmek). Türkçe okunur, her sayfada kısa bir İngilizce cümle vardır; resimdeki nesnelere dokununca İngilizcesi söylenir. “Kendi okusun” ile sayfalar kendiliğinden ilerler, sonunda iki soru sorulur.
+- **Günün görevi:** Her gün üç kısa oyun. Bitince 30’luk albüme bir çıkartma eklenir. Kaçırılan gün için ceza yoktur.
 - **Çocuğun adı:** Uygulama çocuğu adıyla karşılar ve kutlar. “Adını yaz” oyununda kendi adının harflerini çizer.
 - **Sesli komut:** Mikrofona basıp “yapboz”, “kedi boya”, “hafıza kartları”, “adım Ahmet” gibi Türkçe komutlar verilebilir. Tarayıcının konuşma tanıması kullanılır; desteklenmiyorsa düğme görünmez.
 
@@ -45,6 +47,8 @@ Seslendirme cihazın kendi okuma sesini kullanır. Türkçe ya da İngilizce ses
 | `js/things-daily.js` | Günlük hayat resimleri |
 | `js/lessons.js` | Harf ve sayı oyunları, soru düzeni |
 | `js/games.js` | Hafıza kartları, gruplama, günlük hayat |
+| `js/stories.js` | Masallar |
+| `js/quest.js` | Günün görevi ve çıkartma albümü |
 | `js/kid.js` | Çocuğun adı ve sesli komut dinleme |
 | `js/paint.js` | Boyama sayfaları ve araçları |
 | `js/words.js` | İngilizce, Türkçe ve okunuş sözlüğü |

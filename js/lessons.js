@@ -44,7 +44,7 @@ function trace(set) {
     };
     const end = () => {
       over = true; dot.remove(); pad.classList.add('done'); if (own) mine.add(I); else if (!done(I)) Store.save({ traced: [...D.traced, key(L)] });
-      box().querySelector(`[data-l="${I}"]`).classList.add('ok'); const all = own && mine.size === list.length; $('#msg').textContent = all ? `Adını yazdın: ${Kid.name}!` : `${Kid.call('Aferin')} Çok güzel çizdin.`; Sound.tone('win'); App.confetti(); Sound.say(...name(), ...(all ? [[`${Kid.call('Aferin')} Adını yazdın!`, 'tr']] : []));
+      box().querySelector(`[data-l="${I}"]`).classList.add('ok'); const all = own && mine.size === list.length; $('#msg').textContent = all ? `Adını yazdın: ${Kid.name}!` : `${Kid.call('Aferin')} Çok güzel çizdin.`; Quest.hit(Lessons.at); Sound.tone('win'); App.confetti(); Sound.say(...name(), ...(all ? [[`${Kid.call('Aferin')} Adını yazdın!`, 'tr']] : []));
     };
     const feed = (x, y) => {
       if (over) return; const p = strokes[si].p; let hit = -1;
@@ -75,7 +75,7 @@ function rounds(kinds, pref, make) {
     const tabs = `<div class="chipsel" role="group" aria-label="Oyun türü">${kinds.map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div>`;
     if (i === N) {
       box().innerHTML = `${tabs}<div class="quizbox won"><span class="stars">${[1, 2, 3].map(n => `<i class="${n === 1 || (n === 2 && good >= N * .4) || good >= N * .8 ? 'on' : ''}">${say('star')}</i>`).join('')}</span><h2>${App.esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${N} sorunun ${good} tanesini ilk seferde bildin.</p><button class="big" id="q-again">Bir daha oyna</button></div>`;
-      $('#q-again').onclick = () => { i = good = 0; step(); }; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!');
+      $('#q-again').onclick = () => { i = good = 0; step(); }; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Quest.hit(Lessons.at);
     } else {
       const q = make(kind, i); let miss = false, over = false; const ask = () => Sound.say(...q.say);
       box().innerHTML = `${tabs}<div class="quizbox"><p class="hint">${i + 1} / ${N}</p><div class="now"><button class="say" id="say-now" aria-label="Soruyu dinle">${say('say')}</button><div><b lang="en">${q.text}</b><span>${q.tr}</span></div></div>${q.vis ? `<div class="vis ${q.cls || ''}">${q.vis}</div>` : ''}${q.board || `<div class="answers ${q.wide ? 'wide' : ''} ${q.grid || ''}">${q.opts.map((o, k) => `<button data-i="${k}" ${o.label ? `aria-label="${o.label}"` : ''}>${o.html}</button>`).join('')}</div>`}<p id="msg" role="status"></p>${q.count ? '<button class="big alt" id="q-count">Birlikte sayalım</button>' : ''}</div>`;
@@ -132,7 +132,7 @@ globalThis.Lessons = {
     'sayi-ciz': ['math', 'Sayı çiz', 'Rakamları parmağınla yaz', '123', () => trace('num')],
     'sayi-oyunu': ['math', 'Sayı oyunu', 'Say, topla, çıkar, karşılaştır', '2+3', () => rounds([['say', 'Say'], ['topla', 'Topla'], ['cikar', 'Çıkar'], ['cok', 'Çok az'], ['sira', 'Eksik sayı']], 'mathKind', maths)],
   },
-  open(id) { const g = this.GAMES[id]; $('#v-game').className = 'view game-' + g[0]; $('#game-title').textContent = g[1]; g[4](); },
+  open(id) { this.at = id; const g = this.GAMES[id]; $('#v-game').className = 'view game-' + g[0]; $('#game-title').textContent = g[1]; g[4](); },
   stop() { alive++; const b = box(); if (b) b.innerHTML = ''; },
 };
 }
