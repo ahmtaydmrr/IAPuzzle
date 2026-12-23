@@ -1,6 +1,6 @@
-# Kelime Yapbozu
+# Minik Okul
 
-Çocuklar için yapboz oyunu. Yapboz yaparken İngilizce kelimeler ve hayata dair küçük bilgiler öğretir.
+Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz, İngilizce kelimeler, harfler, matematik, boyama ve bizim resimler.
 
 ## Neler var?
 
@@ -15,7 +15,8 @@
   2. Keşfet: resimdeki noktalara dokun, kelimeyi dinle.
   3. Bul: söylenen kelimeyi resimde bul.
   4. Seç: dinle ve doğru resmi seç.
-- **Kelimelerim:** Öğrenilen kelimelerin resimli defteri ve kelime oyunu.
+- **İngilizce kelimeler:** Konulara ayrılmış resimli, sesli sözlük ve dinle-seç oyunu. Öğrenilen kelimeler yıldızlanır.
+- **Boyama:** 8 boyama sayfası ve boş sayfa. Dokunarak ya da fırçayla boyanır, renklerin İngilizcesi okunur. “Sayıyla boya”da her bölge numarasındaki renge boyanır. Boyanan resim yapboza dönüşebilir.
 
 Reklam, hesap ve takip yoktur. Fotoğraflar ve ilerleme yalnızca o cihazın tarayıcısında saklanır.
 
@@ -36,6 +37,7 @@ Seslendirme cihazın kendi okuma sesini kullanır. Türkçe ya da İngilizce ses
 | `js/scenes.js`, `js/scenes-learn.js` | Kodla çizilen resimler, cümleler, bilgiler ve dokunma noktaları |
 | `js/glyphs.js` | Harf ve rakamların yazılış sırasına göre çizgileri |
 | `js/lessons.js` | Harf ve sayı oyunları |
+| `js/paint.js` | Boyama sayfaları ve araçları |
 | `js/words.js` | İngilizce, Türkçe ve okunuş sözlüğü |
 | `js/jigsaw.js` | Parça kesimi, sürükleme, yerine oturtma |
 | `js/app.js` | Ekranlar ve öğrenme oyunları |

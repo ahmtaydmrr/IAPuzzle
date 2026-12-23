@@ -1,7 +1,7 @@
 /* Kayıt: ilerleme localStorage'da, kendi fotoğraflarımız IndexedDB'de. İkisi de yoksa oyun hafızada çalışır. */
 {
 const KEY = 'kelime-yapbozu';
-const blank = () => ({ stars: {}, words: [], sound: true, ghost: true, pieces: 12, mode: 'plain', traced: [], abc: 'en', run: null });
+const blank = () => ({ stars: {}, words: [], sound: true, ghost: true, pieces: 12, mode: 'plain', traced: [], abc: 'en', paint: {}, paintMode: 'free', run: null });
 let data = blank();
 try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 
