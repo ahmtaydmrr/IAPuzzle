@@ -79,7 +79,7 @@ const MENU = [
   ['resimlerim', 'Bizim resimler', () => art(`<g transform="rotate(-8 130 150)"><rect x="24" y="50" width="200" height="190" rx="8" fill="#fff"/><rect x="38" y="64" width="172" height="136" fill="#7fd0f5"/><path d="M38 170Q124 140 210 176V200H38Z" fill="#3dae4c"/></g>${put('car', 120, 152, .95, -8)}<g transform="translate(290 164)"><path d="M-44 -62L-26 -88H26L44 -62Z" fill="#3b3f66"/><rect x="-92" y="-64" width="184" height="134" rx="24" fill="#23263a"/><rect x="-92" y="-22" width="184" height="50" fill="#e5313f"/><circle r="52" cy="4" fill="#fff"/><circle r="40" cy="4" fill="#23263a"/><circle r="26" cy="4" fill="#2f7df0"/><circle cx="-10" cy="-8" r="9" fill="#d9f3ff"/><circle cx="68" cy="-42" r="9" fill="#ffd12e"/></g>`)],
 ];
 function home() {
-  if (!$('#menu').children.length) $('#menu').innerHTML = MENU.map(([id, t, a]) => `<button class="m-${id}" data-go="${id}"><span class="art">${typeof a === 'string' ? a : a()}</span><b>${t}</b></button>`).join('');
+  if (!$('#menu').children.length) $('#menu').innerHTML = MENU.map(([id, t, a]) => `<button class="m-${id}" data-go="${id}"><span class="art">${typeof a === 'string' ? a : a()}</span><b>${t}</b>${id === 'labirent' ? '<i class="new">Yeni!</i>' : ''}</button>`).join('');
   $('#q3').innerHTML = Quest.tile();
   $('#hello').innerHTML = Kid.name ? `Hoş geldin, <b>${esc(Kid.name)}!</b>` : 'Adın ne?';
   appNote(); heroArt(); if (!Kid.name && !D.nameAsked) { Store.save({ nameAsked: true }); askName(); }
