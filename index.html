@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Minik Okul</title>
-<meta name="claude:search" content="A colourful Turkish-language preschool app for young children with a picture menu: jigsaw puzzles, English words, letters, maths, colouring and puzzles made from family photos. The child drags pieces, taps pictures to hear English words, traces letters and digits, counts, adds and paints by number. Okul öncesi eğitici oyunlar, yapboz, boyama, alfabe ve matematik.">
+<meta name="claude:search" content="A colourful Turkish-language preschool app for young children with a picture menu: jigsaw puzzles, English words, letters, maths, colouring, memory cards, sorting, daily routines and puzzles made from family photos. It greets the child by name and takes simple voice commands. The child drags pieces, taps pictures to hear English words, traces letters and digits, counts, adds and paints by number. Okul öncesi eğitici oyunlar, yapboz, boyama, alfabe ve matematik.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Okul öncesi çocuklar için yapboz, İngilizce kelime, harf, sayı ve boyama oyunları.">
 <meta name="theme-color" content="#ffd12e">
@@ -28,6 +28,7 @@
   <g id="i-brush"><path d="M20 4L11.5 12.5M9 12.5Q12 13 12 16 11 20.5 4 20 6.5 18.5 6 16 6.5 12.5 9 12.5z" fill="currentColor"/><path d="M20 4L11.5 12.5" stroke-width="4"/></g>
   <g id="i-undo"><path d="M8 4L4 8l4 4M4 8h10q6 0 6 5.5T14 19H8"/></g>
   <g id="i-trash"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></g>
+  <g id="i-mic"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></g>
   <g id="i-x"><path d="M6 6l12 12M18 6L6 18"/></g>
   <g id="i-star"><path d="M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900z" fill="currentColor" stroke="none"/></g>
 </defs></svg>
@@ -36,29 +37,31 @@
 <div id="v-home" class="view">
   <div class="bar">
     <img src="icons/icon.svg" alt="" width="48" height="48">
-    <h1>Minik Okul</h1>
+    <div class="who"><h1>Minik Okul</h1><button id="hello"></button></div>
     <span class="grow"></span>
+    <button class="round mic" hidden aria-label="Sesli komut"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button>
     <button class="round" id="sound-home"></button>
     <claude-share class="share"></claude-share>
   </div>
   <main id="menu" aria-label="Ne yapmak istersin?"></main>
   <footer class="foot">
     <p><b>Anne babaya:</b> Çocuğunuz okuma bilmeden de oynayabilir; düğmelere basınca sorular ve kelimeler sesli okunur. Kelimeleri birlikte yüksek sesle tekrar etmek öğrenmeyi kolaylaştırır.</p>
-    <p>Fotoğraflar, boyamalar ve yıldızlar yalnızca bu cihazda, bu tarayıcıda saklanır; hiçbir yere gönderilmez. Tarayıcı verilerini silerseniz onlar da silinir.</p>
+    <p>Çocuğunuzun adı, fotoğraflar, boyamalar ve yıldızlar yalnızca bu cihazda, bu tarayıcıda saklanır. Tarayıcı verilerini silerseniz onlar da silinir.</p>
+    <p id="mic-note" hidden><b>Sesli komut:</b> Yalnızca mikrofon düğmesine basınca dinler. Sesi yazıya tarayıcınız çevirir; bazı tarayıcılar (örneğin Chrome) bunun için sesi kendi sunucularına gönderir. İstemezseniz mikrofon iznini vermeyin, her şey dokunarak da çalışır.</p>
     <button class="link" id="reset">Yıldızları ve kelimeleri sıfırla</button>
   </footer>
 </div>
 
 <!-- BÖLÜM: yapbozlar, harfler, matematik, bizim resimler -->
 <div id="v-cat" class="view" hidden>
-  <div class="bar"><button class="round" data-home aria-label="Menü"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="cat-title"></h1><span class="grow"></span><button class="round" id="sound-cat"></button></div>
+  <div class="bar"><button class="round" data-home aria-label="Menü"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="cat-title"></h1><span class="grow"></span><button class="round mic" hidden aria-label="Sesli komut"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button><button class="round" id="sound-cat"></button></div>
   <nav class="jump scroll" id="jump" aria-label="Bölümler"></nav>
   <main id="cats"></main>
 </div>
 
 <!-- BOYAMA -->
 <div id="v-gallery" class="view" hidden>
-  <div class="bar"><button class="round" data-home aria-label="Menü"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1>Boyama</h1><span class="grow"></span><button class="round" id="sound-gallery"></button></div>
+  <div class="bar"><button class="round" data-home aria-label="Menü"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1>Boyama</h1><span class="grow"></span><button class="round mic" hidden aria-label="Sesli komut"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button><button class="round" id="sound-gallery"></button></div>
   <main id="gallery"></main>
 </div>
 <div id="v-paint" class="view fixed" hidden>
@@ -81,9 +84,9 @@
   <div id="learn" hidden><div id="pic"></div><div id="panel"></div></div>
 </div>
 
-<!-- HARF VE SAYI OYUNLARI -->
+<!-- HARF, SAYI, HAFIZA, GRUPLAMA, GÜNLÜK HAYAT OYUNLARI -->
 <div id="v-game" class="view" hidden>
-  <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="game-title"></h1><span class="grow"></span><button class="round" id="sound-game"></button></div>
+  <div class="bar"><button class="round" data-home aria-label="Ana sayfa"><svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg></button><h1 id="game-title"></h1><span class="grow"></span><button class="round mic" hidden aria-label="Sesli komut"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button><button class="round" id="sound-game"></button></div>
   <main id="lesson"></main>
 </div>
 
@@ -109,10 +112,13 @@
 <script src="js/glyphs.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/scenes-learn.js"></script>
+<script src="js/things-daily.js"></script>
 <script src="js/jigsaw.js"></script>
 <script src="js/store.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/kid.js"></script>
 <script src="js/lessons.js"></script>
+<script src="js/games.js"></script>
 <script src="js/paint.js"></script>
 <script src="js/app.js"></script>
 </body>

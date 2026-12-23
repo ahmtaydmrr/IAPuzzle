@@ -32,7 +32,9 @@ const ROOMS = { yapboz: ['Yapboz', ['cars', 'animals', 'nature', 'life']], harfl
 const roomOf = s => Object.keys(ROOMS).find(k => ROOMS[k][1].includes(s?.cat)) || 'yapboz';
 const VIEW = { oyun: 'play', kelimeler: 'words', resim: 'add', boyama: 'gallery' }, VIEW_IDS = ['home', 'cat', 'play', 'game', 'words', 'add', 'gallery', 'paint'];
 const viewOf = h => VIEW[h] || (ROOMS[h] ? 'cat' : Lessons.GAMES[h] ? 'game' : h.startsWith('boya-') ? 'paint' : 'home');
-const go = h => { if (location.hash.slice(1) === h) route(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); route(); } };
+/* say: yeni ekran açılınca okunacak sözler */
+let line = null;
+const go = (h, ...say) => { line = say.length ? say : null; if (location.hash.slice(1) === h) route(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); route(); } };
 let shown = null;
 function route() {
   const h = location.hash.slice(1); clearConfetti(); let v = viewOf(h);
@@ -41,12 +43,16 @@ function route() {
   if (v === 'add' && !draft) draft = {};
   if (v !== 'play') { game?.destroy(); game = null; cur = null; learn = null; Sound.hush(); }
   if (v !== 'add') draft = null;
-  Lessons.stop();
+  Lessons.stop(); Voice.stop(); Sound.lead = line; line = null;
   for (const k of VIEW_IDS) $('#v-' + k).hidden = k !== v;
   ({ home, cat: () => room(h), words: wordsView, add: addView, play() {}, game: () => Lessons.open(h), gallery: Paint.gallery, paint: () => Paint.open(h.slice(5)) })[v]();
+  if (Sound.lead) Sound.say();
   if (shown !== v + h) scrollTo(0, 0); shown = v + h;
 }
-addEventListener('hashchange', route); addEventListener('popstate', route);
+/* Adres değişince tarayıcı iki olayı birden yollar; ekran bir kez açılsın, okunan söz yarıda kesilmesin */
+let popped = '';
+addEventListener('popstate', () => { popped = location.href; route(); });
+addEventListener('hashchange', () => { const twice = popped === location.href; popped = ''; if (!twice) route(); });
 
 function soundButtons() { for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery')) { b.innerHTML = ic(D.sound ? 'say' : 'mute'); b.setAttribute('aria-label', D.sound ? 'Sesi kapat' : 'Sesi aç'); b.setAttribute('aria-pressed', D.sound); } }
 for (const b of $$('#sound-home,#sound-play,#sound-game,#sound-cat,#sound-gallery')) b.onclick = () => { if (D.sound) Sound.hush(); Store.save({ sound: !D.sound }); soundButtons(); if (D.sound) { Sound.tone('star'); if (!Sound.canSpeak) toast('Bu cihazda okuma sesi yok. Kelimelerin okunuşu yazıyla gösterilir.'); } };
@@ -63,13 +69,70 @@ const MENU = [
   ['harfler', 'Harfler', () => art(glyphs('A', 84, 60, 170, '#ffd12e', 19, '#241a45') + glyphs('B', 206, 40, 170, '#ff8fb8', 19, '#241a45') + glyphs('C', 326, 74, 170, '#7fe0c0', 19, '#241a45'))],
   ['matematik', 'Matematik', () => art(put('apple', 74, 82, .85) + put('apple', 188, 82, .85) + put('apple', 326, 82, .85) + glyphs('2+1', 200, 172, 96, '#fff', 19, '#241a45'))],
   ['boyama', 'Boyama', () => art(`<g transform="rotate(-6 170 150)"><rect x="22" y="42" width="292" height="222" rx="10" fill="#fff"/><g transform="translate(28 48) scale(.35)">${Paint.picture(Paint.PAGES.find(p => p.id === 'butterfly'), { f: { 0: 's', 3: 'g', 4: 'p', 6: 'o', 8: 'y', 9: 'k', 11: 'n', 12: 'r' }, s: [] }, 'width="800" height="600"')}</g></g>${crayon(338, 120, 14, '#e5313f', '#b01c30')}${crayon(300, 218, 62, '#2779ee', '#1a4ea8')}`)],
+  ['hafiza', 'Hafıza kartları', () => art([[78, -9, 0], [200, 0, 1], [322, 9, 0]].map(([x, r, b]) => `<g transform="translate(${x} 152) rotate(${r})"><rect x="-56" y="-84" width="112" height="168" rx="18" fill="#241a45" opacity=".25" transform="translate(4 7)"/><rect x="-56" y="-84" width="112" height="168" rx="18" fill="${b ? '#ffd12e' : '#fff'}"/>${b ? '<path d="M0 -40L12 -13 41 -10 19 9 26 38 0 23 -26 38 -19 9 -41 -10 -12 -13Z" fill="#fff"/>' : `<g transform="scale(.64)">${THINGS.cat()}</g>`}</g>`).join(''))],
+  ['grupla', 'Eşle ve grupla', () => art(`<circle cx="82" cy="88" r="50" fill="#ff5d6c"/><circle cx="200" cy="88" r="50" fill="#ffd12e"/><circle cx="318" cy="88" r="50" fill="#ff5d6c"/><rect x="36" y="172" width="92" height="92" rx="12" fill="#5fd0ff"/><path d="M200 168L252 262H148Z" fill="#7fe0a0" stroke="#7fe0a0" stroke-width="10" stroke-linejoin="round"/><rect x="272" y="172" width="92" height="92" rx="12" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="16 12"/><path d="M300 204Q302 188 318 188Q336 190 336 206Q334 218 318 224V234M318 249V250" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`)],
+  ['gunluk', 'Günlük hayat', () => art(put('sunny', 78, 74, .72) + put('brush teeth', 214, 164, 1.38) + put('sock', 352, 226, .62) + put('soap', 66, 230, .6))],
   ['resimlerim', 'Bizim resimler', () => art(`<g transform="rotate(-8 130 150)"><rect x="24" y="50" width="200" height="190" rx="8" fill="#fff"/><rect x="38" y="64" width="172" height="136" fill="#7fd0f5"/><path d="M38 170Q124 140 210 176V200H38Z" fill="#3dae4c"/></g>${put('car', 120, 152, .95, -8)}<g transform="translate(290 164)"><path d="M-44 -62L-26 -88H26L44 -62Z" fill="#3b3f66"/><rect x="-92" y="-64" width="184" height="134" rx="24" fill="#23263a"/><rect x="-92" y="-22" width="184" height="50" fill="#e5313f"/><circle r="52" cy="4" fill="#fff"/><circle r="40" cy="4" fill="#23263a"/><circle r="26" cy="4" fill="#2f7df0"/><circle cx="-10" cy="-8" r="9" fill="#d9f3ff"/><circle cx="68" cy="-42" r="9" fill="#ffd12e"/></g>`)],
 ];
 function home() {
   if (!$('#menu').children.length) $('#menu').innerHTML = MENU.map(([id, t, a]) => `<button class="m-${id}" data-go="${id}"><span class="art">${typeof a === 'string' ? a : a()}</span><b>${t}</b></button>`).join('');
-  heroArt();
+  $('#hello').innerHTML = Kid.name ? `Hoş geldin, <b>${esc(Kid.name)}!</b>` : 'Adın ne?';
+  heroArt(); if (!Kid.name && !D.nameAsked) { Store.save({ nameAsked: true }); askName(); }
 }
-$('#menu').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { const t = MENU.find(m => m[0] === b.dataset.go)[1]; go(b.dataset.go); Sound.say([t, 'tr']); } };
+/* Tarayıcılar ilk dokunuştan önce konuşmaya izin vermez; karşılama ilk dokunuşta okunur */
+let greeted = false;
+const greet = () => { if (greeted || !Kid.name) return []; greeted = true; return [[`Hoş geldin ${Kid.name}!`, 'tr']]; };
+$('#v-home').onclick = e => { if (!e.target.closest('button')) { const g = greet(); if (g.length) Sound.say(...g); } };
+$('#menu').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, ...greet(), [MENU.find(m => m[0] === b.dataset.go)[1], 'tr']); };
+$('#hello').onclick = () => { askName(); Sound.say(Kid.name ? [`Merhaba ${Kid.name}!`, 'tr'] : ['Merhaba! Adın ne?', 'tr']); };
+
+/* ---------- Ad ve sesli komut ---------- */
+function askName(then) {
+  dlg.innerHTML = `<h2>Merhaba! Adın ne?</h2><form id="name-form"><div class="name-row"><input id="kid-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Adın" placeholder="Adını yaz" value="${esc(Kid.name)}">${Voice.can ? `<button type="button" class="say" id="name-mic" aria-label="Adını söyle">${ic('mic')}</button>` : ''}</div><p class="hint" id="heard" role="status">${Voice.can ? 'Yazabilir ya da mikrofona dokunup söyleyebilirsin. Sesi yazıya tarayıcın çevirir.' : 'Oyunlar sana adınla seslensin.'}</p><div class="row"><button class="big">Tamam</button><button type="button" class="big alt" data-x>Şimdi değil</button></div></form>`;
+  dlg.querySelector('[data-x]').onclick = () => dlg.close(); dlg.addEventListener('close', () => Voice.stop(), { once: true });
+  const mic = $('#name-mic'); if (mic) mic.onclick = () => {
+    mic.classList.add('on'); $('#heard').textContent = 'Dinliyorum, adını söyle.';
+    Voice.listen((alts, err) => { if (!mic.isConnected) return; mic.classList.remove('on'); const n = alts.length ? Kid.fromSpeech(alts[0]) : ''; if (n) { $('#kid-name').value = n; $('#heard').textContent = 'Doğru duydum mu? Yanlışsa düzelt.'; Sound.say([n, 'tr']); } else $('#heard').textContent = Voice.why(err); });
+  };
+  $('#name-form').onsubmit = e => { e.preventDefault(); const n = Kid.clean($('#kid-name').value); dlg.close(); setName(n); then?.(); };
+  dlg.showModal();
+}
+function setName(n) { Store.save({ name: n, nameAsked: true }); if (!$('#v-home').hidden) home(); if (n) { greeted = true; toast(`Hoş geldin, ${n}!`); Sound.tone('star'); Sound.say([`Hoş geldin ${n}!`, 'tr']); } }
+
+const STOP = /^(yap|aç|oyna|iste|lütfen|bir|bana|için|git|göster|resm|resim|hadi)/;
+/* Söylenen cümleyi ekrana çevirir; anlamazsa false */
+function obey(raw) {
+  const t = lowTR(raw).replace(/[^\p{L}\p{M}\d ]/gu, ' ').replace(/ +/g, ' ').trim(), words = t.split(' '), has = (...l) => words.some(w => l.some(s => w.startsWith(s)));
+  const like = tr => { const l = lowTR(tr).split(' '); return words.some(w => w.length > 2 && !STOP.test(w) && l.some(q => q.length > 2 && (q.startsWith(w) || w.startsWith(q)))); };
+  const ok = (h, name) => { go(h, [`${Kid.name ? `Tamam ${Kid.name}!` : 'Tamam!'} ${name}.`, 'tr']); return true; };
+  const me = t.match(/(?:^| )(?:adım|ismim) (\p{L}+)/u); if (me && !/^(ne|yaz|çiz)/.test(me[1])) { setName(Kid.clean(me[1])); return true; }
+  if (/ad(ım|ın) ne/.test(t)) { if (Kid.name) { toast(`Senin adın ${Kid.name}.`); Sound.say([`Senin adın ${Kid.name}.`, 'tr']); } else askName(); return true; }
+  if (has('menü', 'menu', 'anasayfa') || /ana sayfa/.test(t)) return ok('', 'Menü');
+  if (has('ses') && has('kapat', 'kıs')) { Sound.hush(); Store.save({ sound: false }); soundButtons(); toast('Ses kapandı.'); return true; }
+  if (has('ses') && has('aç')) { Store.save({ sound: true }); soundButtons(); toast('Ses açıldı.'); Sound.tone('star'); return true; }
+  if (has('boya')) { const p = Paint.PAGES.find(p => !p.free && like(WORDS[p.word][0])); return p ? ok('boya-' + p.id, `${WORDS[p.word][0]} boyayalım`) : ok('boyama', 'Boyama'); }
+  const draw = has('yaz', 'çiz'); if (draw && has('ad')) return ok('ad-ciz', 'Adını yazalım'); if (draw && has('harf')) return ok('harf-ciz', 'Harf çizelim'); if (draw && has('sayı', 'rakam')) return ok('sayi-ciz', 'Sayı çizelim');
+  if (has('hafıza', 'kart')) return ok('hafiza', 'Hafıza kartları');
+  if (has('grup', 'eşle', 'farklı', 'ayır')) return ok('grupla', 'Eşle ve grupla');
+  if (has('günlük', 'çöp')) return ok('gunluk', 'Günlük hayat');
+  if (has('harf', 'alfabe')) return ok('harfler', 'Harfler');
+  if (has('matematik', 'sayı', 'topla', 'çıkar', 'rakam')) return ok('matematik', 'Matematik');
+  if (has('kelime', 'ingilizce')) return ok('kelimeler', 'İngilizce kelimeler');
+  /* Önce yapbozun adı, sonra boyama sayfası, sonra resmin içindeki nesneler aranır */
+  const pool = all().filter(s => !['letters', 'math'].includes(s.cat)), page = Paint.PAGES.find(p => !p.free && like(WORDS[p.word][0])); let s = pool.find(s => like(trOf(s.word, s)));
+  if (!s && page) return ok('boya-' + page.id, `${WORDS[page.word][0]} boyayalım`);
+  s ||= pool.find(s => s.spots.some(q => like(trOf(q[0], s)))); if (s) { go(roomOf(s), [`${trOf(s.word, s)} yapbozu.`, 'tr']); setTimeout(() => { if (!dlg.open) choose(s); }, 60); return true; }
+  if (has('yapboz', 'puzzle')) return ok('yapboz', 'Yapboz');
+  if (has('resim', 'fotoğraf')) return ok('resimlerim', 'Bizim resimler');
+  return false;
+}
+function command() {
+  const on = b => { for (const m of $$('.mic')) m.classList.toggle('on', b); };
+  on(true); toast('Dinliyorum. “Yapboz”, “kedi boya” ya da “hafıza” diyebilirsin.');
+  Voice.listen((alts, err) => { on(false); if (!alts.length) return toast(Voice.why(err)); $('#toast').classList.remove('on'); if (!alts.some(obey)) { toast(`“${alts[0]}” dedin, bunu bilmiyorum. “Yapboz”, “boyama” ya da “hafıza” diyebilirsin.`); Sound.say(['Bunu anlayamadım. Yapboz, boyama ya da hafıza diyebilirsin.', 'tr']); } });
+}
+for (const b of $$('.mic')) { b.hidden = !Voice.can; b.onclick = () => { if (b.classList.contains('on')) { Voice.stop(); for (const m of $$('.mic')) m.classList.remove('on'); $('#toast').classList.remove('on'); return; } if (D.micOk) return command(); ask('Sesli komut açılsın mı?', 'Mikrofon yalnızca düğmeye basınca dinler. Sesi yazıya tarayıcınız çevirir; bazı tarayıcılar bunun için sesi kendi sunucularına gönderir. Bunu bir büyüğün onaylasın.', 'Aç', () => { Store.save({ micOk: true }); command(); }); }; }
+$('#mic-note').hidden = !Voice.can;
 
 /* ---------- Bölüm sayfası ---------- */
 function room(id) {
@@ -84,7 +147,7 @@ function room(id) {
 }
 $('#jump').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $('#' + a.dataset.to).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); } };
 $('#cats').onclick = e => { const g = e.target.closest('[data-game]'); if (g) return go(g.dataset.game); const p = e.target.closest('[data-play]'), d = e.target.closest('[data-edit]'); if (d) editPhoto(find(d.dataset.edit)); else if (p) choose(find(p.dataset.play)); };
-for (const b of $$('[data-home]')) b.onclick = () => { const g = Lessons.GAMES[location.hash.slice(1)]; go(g ? roomOf({ cat: g[0] }) : location.hash === '#resim' ? 'resimlerim' : ''); };
+for (const b of $$('[data-home]')) b.onclick = () => { const g = Lessons.GAMES[location.hash.slice(1)]; go(g ? Object.keys(ROOMS).find(k => ROOMS[k][1].includes(g[0])) || '' : location.hash === '#resim' ? 'resimlerim' : ''); };
 $('#play-home').onclick = () => go(roomOf(cur));
 $('#paint-back').onclick = () => go('boyama');
 $('#reset').onclick = () => ask('Yıldızlar ve kelimeler sıfırlansın mı?', 'Eklediğiniz resimler ve boyamalar kalır.', 'Sıfırla', () => { Store.reset(); toast('Sıfırlandı.'); });
@@ -233,9 +296,9 @@ function result() {
   const { s, n } = learn; learn.phase = 'done'; $('#pic .frame').classList.remove('rest'); $('#play-count').innerHTML = starRow(3);
   const list = all().filter(o => o.cat === s.cat), next = list.slice(list.indexOf(s) + 1).concat(SCENES).find(o => o !== s && !D.stars[o.id]) || SCENES.find(o => o !== s);
   const more = SIZES.find(z => z[0] > n);
-  $('#panel').innerHTML = `<div class="won">${starRow(3)}<h2>Aferin! <span lang="en">Well done!</span></h2></div><div class="chips">${[s.word, ...s.spots.map(q => q[0])].map(w => `<button data-w="${esc(w)}"><b lang="en">${esc(w)}</b> ${esc(trOf(w, s))}</button>`).join('')}</div>
+  $('#panel').innerHTML = `<div class="won">${starRow(3)}<h2>${esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2></div><div class="chips">${[s.word, ...s.spots.map(q => q[0])].map(w => `<button data-w="${esc(w)}"><b lang="en">${esc(w)}</b> ${esc(trOf(w, s))}</button>`).join('')}</div>
     <button class="big" id="next">Sıradaki yapboz</button>${more ? `<button class="big alt" id="harder">Aynısını ${more[0]} parça yap</button>` : ''}<button class="link" id="again">Resmi tekrar keşfet</button>`;
-  Sound.say('Well done!'); $('.chips').onclick = e => { const b = e.target.closest('[data-w]'); if (b) Sound.say(b.dataset.w); };
+  Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); $('.chips').onclick = e => { const b = e.target.closest('[data-w]'); if (b) Sound.say(b.dataset.w); };
   $('#next').onclick = () => choose(next); if (more) $('#harder').onclick = () => start(s, more[0]); $('#again').onclick = () => { learn.sel = s.word; explore(); };
 }
 
@@ -264,8 +327,8 @@ $('#word-game').onclick = () => {
   const step = () => {
     if ($('#v-words').hidden || theme !== mark || !box.querySelector('.game')) return;
     if (i === goals.length) {
-      confetti(); Sound.tone('win'); Sound.say('Well done!'); Store.save({ words: [...new Set([...D.words, ...goals.map(g => g.w)])] });
-      box.innerHTML = `<div class="empty"><h2>Aferin! <span lang="en">Well done!</span></h2><p>${goals.length} kelimenin ${good} tanesini ilk seferde bildin.</p><div class="row"><button class="big" id="g-again">Bir daha oyna</button><button class="big alt" id="g-back">Kelimelerime dön</button></div></div>`;
+      confetti(); Sound.tone('win'); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!'); Store.save({ words: [...new Set([...D.words, ...goals.map(g => g.w)])] });
+      box.innerHTML = `<div class="empty"><h2>${esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${goals.length} kelimenin ${good} tanesini ilk seferde bildin.</p><div class="row"><button class="big" id="g-again">Bir daha oyna</button><button class="big alt" id="g-back">Kelimelerime dön</button></div></div>`;
       $('#g-again').onclick = () => $('#word-game').click(); $('#g-back').onclick = wordsView; return;
     }
     const g = goals[i]; box.innerHTML = '<div class="game"></div>';
@@ -350,7 +413,7 @@ async function addMine({ word, tr, src, note }) {
   try { await Store.putPhoto(rec); } catch { toast('Resim bu tarayıcıda saklanamadı; sayfa kapanınca silinir.'); }
   choose(rec);
 }
-globalThis.App = { crop, esc, confetti, ask, addMine };
+globalThis.App = { crop, esc, confetti, ask, askName, addMine };
 soundButtons();
 Store.photos().then(l => { mine = l; }, () => {}).then(route);
 if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href) && !globalThis.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

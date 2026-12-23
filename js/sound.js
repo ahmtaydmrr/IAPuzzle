@@ -19,9 +19,12 @@ const sayOne = (text, lang) => new Promise(done => {
 });
 
 globalThis.Sound = {
+  /* Sonraki okumanın önüne eklenir: ekran adı, sonra o ekranın sorusu */
+  lead: null,
   get canSpeak() { return voices.length > 0 || !!claudeTts; },
   /* say('fox') ya da say(['fox','en'], ['tilki','tr']) sırayla okur; yeni çağrı eskisini susturur */
   async say(...parts) {
+    if (this.lead) { parts = [...this.lead, ...parts]; this.lead = null; }
     if (!Store.data.sound) return;
     const me = ++turn; synth?.cancel();
     if (synth && !voices.length) load();

@@ -115,7 +115,7 @@ function open(id) {
       }
       if (st.f[i] === color) return;
       undo.push({ i, was: st.f[i] }); st.f[i] = color; region(i).setAttribute('fill', hex[color]); numbers(); save(); Sound.tone('place');
-      if (num && Object.keys(st.f).length === p.r.length) { $('#to-puzzle').hidden = false; App.confetti(); Sound.tone('win'); Sound.say(`Well done! ${p.word}.`, [`Aferin! ${pageTr(p)}`, 'tr']); $('#color-name').textContent = 'Aferin! Resmi bitirdin.'; }
+      if (num && Object.keys(st.f).length === p.r.length) { $('#to-puzzle').hidden = false; App.confetti(); Sound.tone('win'); Sound.say([Kid.call('Aferin'), 'tr'], `${p.word}.`, [pageTr(p), 'tr']); $('#color-name').textContent = `${Kid.call('Aferin')} Resmi bitirdin.`; }
     };
     let live = null, last;
     const pos = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(art.getScreenCTM().inverse()); return [Math.round(q.x), Math.round(q.y)]; };

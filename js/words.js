@@ -269,7 +269,21 @@ I J K L|I, J, K, L harfleri|ay, cey, key, el
 M N O P|M, N, O, P harfleri|em, en, o, pi
 Q R S T|Q, R, S, T harfleri|kyu, ar, es, ti
 U V W X Y Z|U, V, W, X, Y, Z harfleri|yu, vi, dabılyu, eks, vay, zi
-small|küçük|smool`.split('\n').forEach(l => { const [en, tr, say] = l.split('|'); WORDS[en] = [tr, say]; });
+small|küçük|smool
+sock|çorap|sok
+shoe|ayakkabı|şuu
+shirt|tişört|şört
+pajamas|pijama|pıcamız
+bath|banyo|beet
+breakfast|kahvaltı|brekfıst
+newspaper|gazete|nüüzpeypır
+box|kutu|baks
+notebook|defter|nootbuk
+bottle|şişe|batıl
+jar|kavanoz|car
+bandage|yara bandı|bendic
+seed|tohum|siid
+sprout|filiz|spraut`.split('\n').forEach(l => { const [en, tr, say] = l.split('|'); WORDS[en] = [tr, say]; });
 
 const NUMBERS = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty '
   + 'twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty').split(' ');

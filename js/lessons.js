@@ -20,17 +20,19 @@ function points(d) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); const n = p.getTotalLength(), k = Math.max(1, Math.round(n / 3));
   return Array.from({ length: k + 1 }, (_, i) => { const q = p.getPointAtLength(n * i / k); return [q.x, q.y]; });
 }
+const nameLetters = () => Kid.name.split(/[\s-]+/).flatMap(w => [...w]).map(c => STROKES[c] ? c : c.normalize('NFD')[0]).filter(c => STROKES[c]);
 function trace(set) {
-  const me = ++alive, digits = set === 'num', list = digits ? [...'1234567890'] : Object.keys(set === 'tr' ? TRABC : ABC);
-  const key = L => `${set}:${L}`, done = L => D.traced.includes(key(L)); let L = list.find(l => !done(l)) || list[0], low = false;
-  const name = () => digits ? [[NUMBERS[+L], 'en'], [TRNUM[+L], 'tr']] : set === 'tr' ? [[`${L} harfi. ${TRABC[L][0]}.`, 'tr']] : [[`Letter ${L}. ${ABC[L]}.`, 'en'], [WORDS[ABC[L]][0], 'tr']];
+  const me = ++alive, digits = set === 'num', own = set === 'ad', list = digits ? [...'1234567890'] : own ? nameLetters() : Object.keys(set === 'tr' ? TRABC : ABC);
+  if (!list.length) { box().innerHTML = `<div class="quizbox won"><h2>Adın ne?</h2><p>Adını söyle, harflerini birlikte yazalım.</p><button class="big" id="q-name">Adımı gir</button></div>`; $('#q-name').onclick = () => App.askName(() => trace('ad')); return; }
+  const key = L => `${set}:${L}`, mine = new Set(), done = i => own ? mine.has(i) : D.traced.includes(key(list[i])); let I = Math.max(0, list.findIndex((_, i) => !done(i))), L = list[I], low = false;
+  const name = () => own ? [[`${L}.`, 'tr']] : digits ? [[NUMBERS[+L], 'en'], [TRNUM[+L], 'tr']] : set === 'tr' ? [[`${L} harfi. ${TRABC[L][0]}.`, 'tr']] : [[`Letter ${L}. ${ABC[L]}.`, 'en'], [WORDS[ABC[L]][0], 'tr']];
   const start = () => {
     if (me !== alive) return; const ch = low ? small(L, set) : L, strokes = STROKES[ch].split('|').map(d => ({ d, p: points(d) })); let si = 0, at = 0, last = null, over = false;
-    box().innerHTML = `${digits ? '' : `<div class="chipsel" role="group" aria-label="Alfabe"><button data-set="en" aria-pressed="${set === 'en'}">İngilizce ABC</button><button data-set="tr" aria-pressed="${set === 'tr'}">Türkçe ABC</button><button data-low aria-pressed="${low}">Küçük harf</button></div>`}
+    box().innerHTML = `${digits || own ? '' : `<div class="chipsel" role="group" aria-label="Alfabe"><button data-set="en" aria-pressed="${set === 'en'}">İngilizce ABC</button><button data-set="tr" aria-pressed="${set === 'tr'}">Türkçe ABC</button><button data-low aria-pressed="${low}">Küçük harf</button></div>`}
       <div class="trace"><div class="sheet"><svg id="pad" viewBox="-24 -36 128 178" role="img" aria-label="${ch} çizme alanı"><path class="rule" d="M-24 0H104M-24 100H104"/><path class="rule mid" d="M-24 45H104"/>${strokes.map(s => `<path class="bed" d="${s.d}"/>`).join('')}${strokes.map(s => `<path class="ink" d="${s.d}"/>`).join('')}<g id="dot"><circle r="9.5"/><path d="M-3 -4.5L4.5 0L-3 4.5z"/></g></svg></div>
       <div class="side"><div class="now"><button class="say" id="say-now" aria-label="Dinle">${say('say')}</button><div id="t-word"></div></div><p id="msg" role="status">Sarı noktadan başla, yolu parmağınla izle.</p><div class="row"><button class="big" id="t-next">Sıradaki</button><button class="big alt" id="t-again">Yeniden</button></div></div></div>
-      <div class="letters">${list.map(l => `<button data-l="${l}" class="${done(l) ? 'ok' : ''}" ${l === L ? 'aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
-    const word = digits ? `<b lang="en">${NUMBERS[+L]}</b><span>${TRNUM[+L]}</span><div class="things">${thingSvg('car').repeat(+L)}</div>`
+      <div class="letters">${list.map((l, i) => `<button data-l="${i}" class="${done(i) ? 'ok' : ''}" ${i === I ? 'aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
+    const word = own ? `<b class="own">${list.map((l, i) => `<i class="${i === I ? 'on' : done(i) ? 'ok' : ''}">${l}</i>`).join('')}</b>` : digits ? `<b lang="en">${NUMBERS[+L]}</b><span>${TRNUM[+L]}</span><div class="things">${thingSvg('car').repeat(+L)}</div>`
       : set === 'tr' ? `<i class="thumb" style="${App.esc(pic(L))}"></i><b>${TRABC[L][0]}</b>` : `<div class="things one">${thingSvg(ABC[L])}</div><b lang="en">${ABC[L]}</b><span>${WORDS[ABC[L]][0]}</span>`;
     $('#t-word').innerHTML = word;
     const pad = $('#pad'), ink = [...pad.querySelectorAll('.ink')], dot = $('#dot');
@@ -41,8 +43,8 @@ function trace(set) {
       const q = p[Math.min(i + 2, p.length - 1)], b = p[Math.max(0, Math.min(i, p.length - 3))]; dot.setAttribute('transform', `translate(${p[i][0]} ${p[i][1]}) rotate(${Math.atan2(q[1] - b[1], q[0] - b[0]) * 180 / Math.PI})`);
     };
     const end = () => {
-      over = true; dot.remove(); pad.classList.add('done'); if (!done(L)) Store.save({ traced: [...D.traced, key(L)] });
-      box().querySelector(`[data-l="${L}"]`).classList.add('ok'); $('#msg').textContent = 'Aferin! Çok güzel çizdin.'; Sound.tone('win'); App.confetti(); Sound.say(...name());
+      over = true; dot.remove(); pad.classList.add('done'); if (own) mine.add(I); else if (!done(I)) Store.save({ traced: [...D.traced, key(L)] });
+      box().querySelector(`[data-l="${I}"]`).classList.add('ok'); const all = own && mine.size === list.length; $('#msg').textContent = all ? `Adını yazdın: ${Kid.name}!` : `${Kid.call('Aferin')} Çok güzel çizdin.`; Sound.tone('win'); App.confetti(); Sound.say(...name(), ...(all ? [[`${Kid.call('Aferin')} Adını yazdın!`, 'tr']] : []));
     };
     const feed = (x, y) => {
       if (over) return; const p = strokes[si].p; let hit = -1;
@@ -57,8 +59,8 @@ function trace(set) {
     pad.onpointerup = pad.onpointercancel = () => { last = null; };
     draw(); scrollTo(0, 0);
     $('#say-now').onclick = () => Sound.say(...name());
-    $('#t-again').onclick = start; $('#t-next').onclick = () => { L = list[(list.indexOf(L) + 1) % list.length]; start(); Sound.say(...name()); };
-    box().querySelector('.letters').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { L = b.dataset.l; start(); Sound.say(...name()); } };
+    $('#t-again').onclick = start; $('#t-next').onclick = () => { I = (I + 1) % list.length; L = list[I]; start(); Sound.say(...name()); };
+    box().querySelector('.letters').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { I = +b.dataset.l; L = list[I]; start(); Sound.say(...name()); } };
     const c = box().querySelector('.chipsel'); if (c) c.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.set) { if (b.dataset.set !== set) { Store.save({ abc: b.dataset.set }); trace(b.dataset.set); } } else { low = !low; start(); } };
   };
   start();
@@ -67,25 +69,27 @@ function trace(set) {
 /* ---------- Soru oyunları ---------- */
 /* q: {text, tr, say:[...], vis, opts:[{html, ok, say, label}], hint(), yes} */
 function rounds(kinds, pref, make) {
-  const me = ++alive; let kind = kinds.some(k => k[0] === D[pref]) ? D[pref] : kinds[0][0], i = 0, good = 0; const N = 5;
+  const me = ++alive; let kind = kinds.some(k => k[0] === D[pref]) ? D[pref] : kinds[0][0], i = 0, good = 0;
   const step = () => {
-    if (me !== alive) return;
+    if (me !== alive) return; const N = kinds.find(k => k[0] === kind)[2] || 5;
     const tabs = `<div class="chipsel" role="group" aria-label="Oyun türü">${kinds.map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div>`;
     if (i === N) {
-      box().innerHTML = `${tabs}<div class="quizbox won"><span class="stars">${[1, 2, 3].map(n => `<i class="${n === 1 || (n === 2 && good > 1) || good > 3 ? 'on' : ''}">${say('star')}</i>`).join('')}</span><h2>Aferin! <span lang="en">Well done!</span></h2><p>${N} sorunun ${good} tanesini ilk seferde bildin.</p><button class="big" id="q-again">Bir daha oyna</button></div>`;
-      $('#q-again').onclick = () => { i = good = 0; step(); }; Sound.tone('win'); App.confetti(); Sound.say('Well done!');
+      box().innerHTML = `${tabs}<div class="quizbox won"><span class="stars">${[1, 2, 3].map(n => `<i class="${n === 1 || (n === 2 && good >= N * .4) || good >= N * .8 ? 'on' : ''}">${say('star')}</i>`).join('')}</span><h2>${App.esc(Kid.call('Aferin'))} <span lang="en">Well done!</span></h2><p>${N} sorunun ${good} tanesini ilk seferde bildin.</p><button class="big" id="q-again">Bir daha oyna</button></div>`;
+      $('#q-again').onclick = () => { i = good = 0; step(); }; Sound.tone('win'); App.confetti(); Sound.say([Kid.call('Aferin'), 'tr'], 'Well done!');
     } else {
       const q = make(kind, i); let miss = false, over = false; const ask = () => Sound.say(...q.say);
-      box().innerHTML = `${tabs}<div class="quizbox"><p class="hint">${i + 1} / ${N}</p><div class="now"><button class="say" id="say-now" aria-label="Soruyu dinle">${say('say')}</button><div><b lang="en">${q.text}</b><span>${q.tr}</span></div></div>${q.vis ? `<div class="vis ${q.cls || ''}">${q.vis}</div>` : ''}<div class="answers ${q.wide ? 'wide' : ''}">${q.opts.map((o, k) => `<button data-i="${k}" ${o.label ? `aria-label="${o.label}"` : ''}>${o.html}</button>`).join('')}</div><p id="msg" role="status"></p>${q.count ? '<button class="big alt" id="q-count">Birlikte sayalım</button>' : ''}</div>`;
-      $('#say-now').onclick = ask; ask();
+      box().innerHTML = `${tabs}<div class="quizbox"><p class="hint">${i + 1} / ${N}</p><div class="now"><button class="say" id="say-now" aria-label="Soruyu dinle">${say('say')}</button><div><b lang="en">${q.text}</b><span>${q.tr}</span></div></div>${q.vis ? `<div class="vis ${q.cls || ''}">${q.vis}</div>` : ''}${q.board || `<div class="answers ${q.wide ? 'wide' : ''} ${q.grid || ''}">${q.opts.map((o, k) => `<button data-i="${k}" ${o.label ? `aria-label="${o.label}"` : ''}>${o.html}</button>`).join('')}</div>`}<p id="msg" role="status"></p>${q.count ? '<button class="big alt" id="q-count">Birlikte sayalım</button>' : ''}</div>`;
+      $('#say-now').onclick = ask; if (i === 0 && Kid.name) Sound.say([`Hadi ${Kid.name}!`, 'tr'], ...q.say); else ask();
+      const win = () => { over = true; if (!miss) good++; $('#msg').textContent = 'Evet! ' + q.yes; Sound.tone('place'); Sound.say(...q.done); const mark = $('#say-now'); setTimeout(() => { if ($('#say-now') !== mark) return; i++; step(); }, 2300 + (q.play ? 900 : 0)); };
       const count = async () => {
         const its = [...box().querySelectorAll('.vis .it:not(.gone)')], mine = $('#q-count'); its.forEach(x => x.classList.remove('lit'));
         for (let n = 0; n < its.length; n++) { if (me !== alive || $('#q-count') !== mine || over) return; its[n].classList.add('lit'); $('#msg').innerHTML = `<b lang="en">${NUMBERS[n + 1]}</b> ${TRNUM[n + 1]}`; const wait = new Promise(r => setTimeout(r, 750)); Sound.say(NUMBERS[n + 1]); await wait; }
       };
       if (q.count) $('#q-count').onclick = count;
-      box().querySelector('.answers').onclick = e => {
+      if (q.play) q.play(box().querySelector('.quizbox'), { win, msg: t => { $('#msg').textContent = t; }, miss: t => { miss = true; Sound.tone('no'); $('#msg').textContent = t; } });
+      else box().querySelector('.answers').onclick = e => {
         const b = e.target.closest('button'); if (!b || over) return; const o = q.opts[b.dataset.i];
-        if (o.ok) { over = true; b.classList.add('yes'); if (!miss) good++; $('#msg').textContent = 'Evet! ' + q.yes; Sound.tone('place'); Sound.say(...q.done); setTimeout(() => { i++; step(); }, 2300); }
+        if (o.ok) { b.classList.add('yes'); win(); }
         else { miss = true; b.classList.add('no'); b.disabled = true; Sound.tone('no'); $('#msg').textContent = q.retry; if (o.say) Sound.say(...o.say); }
       };
     }
@@ -120,7 +124,9 @@ const LETTERSAY = Object.fromEntries('A ey B bi C si D di E i F ef G ci H eyç I
 
 globalThis.Lessons = {
   LETTERSAY,
+  tools: { rand, shuffle, sample, thingSvg, glyphSvg, rounds, ic: say, TRNUM, begin: () => { const me = ++alive; return () => me === alive; } },
   GAMES: {
+    'ad-ciz': ['letters', 'Adını yaz', 'Kendi adının harflerini çiz', 'Ad', () => trace('ad')],
     'harf-ciz': ['letters', 'Harf çiz', 'Parmağınla yaz: İngilizce ve Türkçe', 'Aa', () => trace(D.abc === 'tr' ? 'tr' : 'en')],
     'harf-oyunu': ['letters', 'Harf oyunu', 'Dinle bul, ilk harf, büyük küçük', 'ABC', () => rounds([['dinle', 'Dinle bul'], ['ilk', 'İlk harf'], ['kucuk', 'Büyük küçük']], 'letterKind', letters)],
     'sayi-ciz': ['math', 'Sayı çiz', 'Rakamları parmağınla yaz', '123', () => trace('num')],

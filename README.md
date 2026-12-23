@@ -1,6 +1,6 @@
 # Minik Okul
 
-Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz, İngilizce kelimeler, harfler, matematik, boyama ve bizim resimler.
+Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz, İngilizce kelimeler, harfler, matematik, boyama, hafıza kartları, eşle ve grupla, günlük hayat ve bizim resimler.
 
 ## Neler var?
 
@@ -17,8 +17,13 @@ Okul öncesi çocuklar için eğitici oyunlar. Resimli menüden seçilir: yapboz
   4. Seç: dinle ve doğru resmi seç.
 - **İngilizce kelimeler:** Konulara ayrılmış resimli, sesli sözlük ve dinle-seç oyunu. Öğrenilen kelimeler yıldızlanır.
 - **Boyama:** 8 boyama sayfası ve boş sayfa. Dokunarak ya da fırçayla boyanır, renklerin İngilizcesi okunur. “Sayıyla boya”da her bölge numarasındaki renge boyanır. Boyanan resim yapboza dönüşebilir.
+- **Hafıza kartları:** 6, 12 ya da 16 kart. Aynı resimler, büyük küçük harfler ya da sayı ile o kadar nesne eşlenir.
+- **Eşle ve grupla:** Hangisi farklı, sırada ne var (örüntü) ve renge, şekle, boya ya da türe göre ayırma.
+- **Günlük hayat:** İşleri sıraya koyma (diş fırçalama, el yıkama, sabah, akşam, karşıya geçme, çiçek yetiştirme, dışarı çıkma), “ne lazım?” soruları ve çöpü doğru kutuya ayırma.
+- **Çocuğun adı:** Uygulama çocuğu adıyla karşılar ve kutlar. “Adını yaz” oyununda kendi adının harflerini çizer.
+- **Sesli komut:** Mikrofona basıp “yapboz”, “kedi boya”, “hafıza kartları”, “adım Ahmet” gibi Türkçe komutlar verilebilir. Tarayıcının konuşma tanıması kullanılır; desteklenmiyorsa düğme görünmez.
 
-Reklam, hesap ve takip yoktur. Fotoğraflar ve ilerleme yalnızca o cihazın tarayıcısında saklanır.
+Reklam, hesap ve takip yoktur. Çocuğun adı, fotoğraflar ve ilerleme yalnızca o cihazın tarayıcısında saklanır. Sesli komut kullanılırsa sesi yazıya tarayıcı çevirir; bazı tarayıcılar bunun için sesi kendi sunucularına gönderir.
 
 ## Çalıştırma
 
@@ -36,7 +41,10 @@ Seslendirme cihazın kendi okuma sesini kullanır. Türkçe ya da İngilizce ses
 | --- | --- |
 | `js/scenes.js`, `js/scenes-learn.js` | Kodla çizilen resimler, cümleler, bilgiler ve dokunma noktaları |
 | `js/glyphs.js` | Harf ve rakamların yazılış sırasına göre çizgileri |
-| `js/lessons.js` | Harf ve sayı oyunları |
+| `js/things-daily.js` | Günlük hayat resimleri |
+| `js/lessons.js` | Harf ve sayı oyunları, soru düzeni |
+| `js/games.js` | Hafıza kartları, gruplama, günlük hayat |
+| `js/kid.js` | Çocuğun adı ve sesli komut dinleme |
 | `js/paint.js` | Boyama sayfaları ve araçları |
 | `js/words.js` | İngilizce, Türkçe ve okunuş sözlüğü |
 | `js/jigsaw.js` | Parça kesimi, sürükleme, yerine oturtma |
